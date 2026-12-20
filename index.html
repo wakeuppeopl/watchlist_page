@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131c"><title>MARVEL WATCHLIST</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Watchlist">
 <style>
 :root{color-scheme:dark;--bg:#0d1018;--panel:#171c28;--panel2:#202737;--line:#30394b;--text:#f4f6fb;--muted:#9ba7ba;--accent:#e62429;--green:#54d69a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#35202a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}.hero{padding:24px 0 20px;border-bottom:1px solid var(--line)}.eyebrow{color:#ff777b;font-size:12px;font-weight:800;letter-spacing:.18em}.hero h1{font-size:clamp(28px,6vw,46px);line-height:1.05;margin:8px 0}.hero p{color:var(--muted);margin:8px 0 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat,.toolbar,.section{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stat{padding:14px}.stat b{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}.progress{height:9px;background:#30394b;border-radius:20px;overflow:hidden;margin-top:12px}.progress>div{height:100%;background:linear-gradient(90deg,#e62429,#ff777b);width:0;transition:width .2s}.toolbar{padding:12px;display:flex;gap:9px;flex-wrap:wrap;position:sticky;top:8px;z-index:5;backdrop-filter:blur(12px)}input,select,button{font:inherit}input[type=search],select{background:#101521;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;min-width:0}input[type=search]{flex:1;min-width:170px}button{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:9px;cursor:pointer}button:hover{border-color:#e86b70}.section{margin-top:16px;overflow:visible;border-radius:14px}.section-head{position:sticky;top:var(--phase-top,76px);z-index:4;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #0008;padding:15px 17px;background:linear-gradient(100deg,#242c3d,#171c28);display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.phase-title{display:block;font-size:17px;font-weight:700;margin:0}.section-head small{color:var(--muted)}.section-body{padding:4px 14px 12px}.tree-node{margin:5px 0 7px}.tree-toggle{position:sticky;top:var(--group-top,145px);z-index:3;display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#1b2433;border-color:#39465c;font-weight:700}.tree-toggle:hover{border-color:#e86b70}.tree-arrow{color:#ff9a9d;font-size:11px;flex:none}.tree-content{margin:5px 0 8px 14px;padding-left:12px;border-left:2px solid #59677e}.level-2 .tree-toggle{top:var(--series-top,190px);z-index:2;background:#151d2a;font-size:13px;color:#e6eaf2}.anchored-item{padding:5px 0 9px}.tree-parent-label{font-weight:700;padding:8px 4px}.anchored-item>.item{border-bottom:0}.tree-content[hidden]{display:none!important}.item{display:flex;align-items:flex-start;gap:12px;padding:11px 4px;border-bottom:1px solid #293142}.item:last-child{border-bottom:0}.item input{accent-color:var(--green);width:19px;height:19px;margin:2px 0 0;flex:none}.item-main{flex:1;min-width:0}.item-title{font-weight:600}.item.done .item-title{text-decoration:line-through;color:#8793a7}.meta{display:flex;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:3px}.tag{border:1px solid var(--line);padding:1px 6px;border-radius:5px}.empty{padding:25px;text-align:center;color:var(--muted)}.foot{color:var(--muted);font-size:12px;margin-top:22px}.hidden{display:none!important}.chev{color:var(--muted)}@media(max-width:560px){.wrap{padding:18px 12px 40px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:21px}.toolbar{top:4px}.section-head{padding:13px}.section-body{padding:2px 11px 9px}}
 
@@ -111,6 +116,11 @@ dialog .close{float:right;margin:0 0 6px 8px}
 #rosterInfo{font-size:13px;color:#94e7d2}
 #accountFriends [hidden]{display:none}
 .compare-row span{overflow-wrap:anywhere}
+a.watch-link{color:#94e7d2;text-decoration:none;border:1px solid #335b59;padding:1px 5px;border-radius:5px;white-space:nowrap}
+a.watch-link:hover{text-decoration:underline}
+#installHelp{font-size:13px;margin-top:12px;color:var(--muted)}
+#installHelp summary{cursor:pointer}
+@media(display-mode:standalone){#installHelp{display:none}}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>日本公開・配信順をベースに、関連作品を本編の前にまとめた視聴リスト。</p></header>
 <div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>進捗対象</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
@@ -130,6 +140,9 @@ dialog .close{float:right;margin:0 0 6px 8px}
   <small id="orderNote"></small>
 </div>
 <div id="list"></div>
+<details id="installHelp"><summary>ホーム画面に追加</summary>
+<button id="installApp" hidden>アプリをインストール</button>
+<p>iPhone・iPad は Safari の共有メニューから「ホーム画面に追加」、Android は Chrome のメニューから「ホーム画面に追加」または「アプリをインストール」を選びます。ログインと同期、動画の視聴には通信が必要です。</p></details>
 <div class="foot">未ログイン時はブラウザ内に保存します。Googleログイン後はアカウントごとにクラウド同期します。バックアップには「進捗を書き出す」を使ってください。<br>非公式のファンサイトです。<br><strong>クレジット</strong>　ポスターデータ提供　<a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="https://files.readme.io/29c6fee-blue_short.svg" alt="TMDB" width="105" style="vertical-align:middle" loading="lazy"></a><br>This product uses the TMDB API but is not endorsed or certified by TMDB. <span id="posterStatus"></span></div>
 </main>
 <dialog id="compareDialog" aria-labelledby="compareTitle">
@@ -466,11 +479,14 @@ function renderStats(){
   $('bar').style.width=percent+'%';
 }
 
-// 開閉はブラウザごとの表示設定。検索中の自動展開と共有画面は保存しない。
+// ゲストは端末内、ログイン後は非公開の progress 内に並び順別で保存。
 const layoutKey=order=>'marvel-layout-v1-'+order;
 function loadLayout(order){
   let saved;
   try{saved=JSON.parse(getLocal(layoutKey(order)))}catch{}
+  return decodeLayout(order,saved);
+}
+function decodeLayout(order,saved){
   const closed=new Set(Array.isArray(saved?.closed)?saved.closed:[scheduled.title]);
   return {
     closedPhases:new Set(orders[order].flatMap((g,i)=>closed.has(g.title)?[i]:[])),
@@ -480,13 +496,25 @@ function loadLayout(order){
 }
 const layouts=new Map(Object.keys(orders).map(order=>[order,loadLayout(order)]));
 let {closedPhases,openNodes,openEpisodes}=layouts.get($('order').value);
+let writeLayout=null;
+const guestLayouts=new Map(layouts);
+function encodeLayout(order,layout){
+  return {closed:[...layout.closedPhases].map(i=>orders[order][i].title),nodes:[...layout.openNodes],episodes:[...layout.openEpisodes]};
+}
+function restoreLayouts(progress){
+  for(const order of Object.keys(orders)){
+    const saved=progress?.layouts?.[order];
+    layouts.set(order,account?decodeLayout(order,saved):guestLayouts.get(order));
+  }
+  selectLayout();
+}
 function saveLayout(){
   const order=$('order').value;
   if(viewing||closedPhases!==layouts.get(order).closedPhases)return;
-  putLocal(layoutKey(order),JSON.stringify({
-    closed:[...closedPhases].map(i=>orders[order][i].title),
-    nodes:[...openNodes],episodes:[...openEpisodes]
-  }));
+  const value=encodeLayout(order,layouts.get(order));
+  if(account){
+    if(writeLayout)writeLayout(order,value);
+  }else putLocal(layoutKey(order),JSON.stringify(value));
 }
 function selectLayout(){
   const layout=layouts.get($('order').value);
@@ -511,6 +539,125 @@ function isVisibleItem(it,q,f){
   const kind=$('kind').value;
   if(kind && (kind==='短編全部' ? !it.x[0].includes('短編') : kind!==it.x[0]))return false;
   return (!q||[displayTitle(it),...it.x].join(' ').toLowerCase().includes(q))&&(f==='all'||(f==='done'?!!state[it.old]:!state[it.old]))}
+// Disney+ 日本公式の作品ページ。シーズン共通のシリーズURLも含む。
+const disneyPages={
+  "0-1": "0c520152-b81f-4c20-9310-003debd1947e",
+  "0-0": "30d00f7b-331a-4f43-b9e1-1989d39cb1a3",
+  "0-2": "85c5529d-c053-4fa4-9957-4906eb5aedc6",
+  "0-3": "479d41e3-8438-4ba4-b93d-8223220e069c",
+  "0-4": "8e68c43a-117c-4f4d-b217-0db106a1a614",
+  "0-5": "d2ab699b-67da-4906-a7a4-5bc542c953cf",
+  "1-0": "e8569c2d-85ec-42a4-8811-b2618d494a40",
+  "1-1": "7c4f4e28-4152-4f64-90ec-8b7f682c33d4",
+  "1-2": "ef333a5c-b855-4d3e-a7d9-d9e142b6dc7d",
+  "1-3": "c9ee959b-7249-4a4c-9708-9ffd1ddb00f1",
+  "1-4": "42329b99-0953-4f1a-9420-a0dbf7733e95",
+  "1-5": "af42798c-b9db-457f-b748-5e1f029c1ece",
+  "2-0": "2bd19267-1387-4b51-98e6-5189ff28e9c9",
+  "2-1": "43a741e8-2369-4577-9bec-ef94f4aaae0b",
+  "2-2": "9fcd7087-c151-49dc-aeb9-b2f9943fd4e6",
+  "2-4": "766280de-0c00-4781-a388-2c85c5b4e259",
+  "2-5": "8904b1b5-da2c-4ff1-b389-dc81825559fd",
+  "2-6": "9a136e06-852a-41bf-b71d-fa061cb43225",
+  "2-7": "3533ca7b-e187-4bf5-a65c-7c903cd2d4ad",
+  "2-8": "1e383a14-1ea6-4345-9ab8-fd37618669af",
+  "2-9": "b39aa962-be56-4b09-a536-98617031717f",
+  "3-3": "d9cd6bd1-bcf8-4a3b-8f92-0fdd4f79ac08",
+  "3-5": "92243dd0-bcfe-4365-ae76-1fa3cf1a2ab9",
+  "3-6": "b042efa2-6650-48fd-bf35-ea285a5a5649",
+  "3-10": "6fe6062c-2499-4f44-a48a-fc93f59cb504",
+  "3-12": "0007d7a0-2515-411e-9294-2de6a7b8d00e",
+  "3-16": "86e14fdb-3841-4282-ad38-07c8c4aab4b6",
+  "4-0": "eb1453f3-48aa-4af0-85f5-8ca4916c7415",
+  "4-1": "820f0ded-3254-42c5-a7e4-7c044ff6dd65",
+  "4-5": "75c90eca-8969-4edb-ac1a-7165cff2671c",
+  "4-8": "120ae1e6-2240-4924-a4ce-f8de6e28b0b1",
+  "8-3": "3064ac7f-ef4d-4f89-b92f-b5524da92a72",
+  "10-0": "f51dce23-7d8f-490a-9f0c-be1b5432c2a9",
+  "11-1": "2142a7a9-4c49-438d-a492-296c4e08b714",
+  "15-0": "cad91b86-ab50-4fce-882f-ae71c86c2938",
+  "15-1": "b45838e2-aa7a-4985-923d-9fe949e40ece",
+  "15-2": "2cd46937-17fe-4ada-8de4-0972f2763f1c",
+  "15-3": "5e7f5aa1-b3ea-4cd3-983f-c5cda970fb0a",
+  "15-4": "14988369-345c-4984-9c16-59428bd70609",
+  "15-5": "abc1bb00-77b3-40e0-b1e6-dad2739f2236",
+  "15-6": "6d346cdb-d46c-43af-b6c2-eb47c56b1426",
+  "15-7": "4750ff79-de75-4660-9bee-e610ed6bcb56",
+  "3-0": "90affd1f-0851-48bc-9cab-c142d5c9c20c",
+  "3-1": "3c08a31a-2350-4aaf-90d0-88def4c551bf",
+  "3-2": "8f8c5cbb-e5ba-4285-9e2c-86abcac9fd50",
+  "3-7": "128482e8-a9bc-4289-9c0d-83a975d823f3",
+  "3-9": "330062c7-20c5-45e1-b6c5-e1e096055d75",
+  "3-11": "7bf8d7e6-9739-4fee-86c0-f4afc48b152c",
+  "3-13": "38f451b9-22df-4784-b580-4e4db4b92dba",
+  "3-14": "b1c3c897-b925-4236-88e4-1ceed3623a46",
+  "3-15": "ad2fd4e8-062b-45b9-b2c5-8b8779873e48",
+  "3-17": "1a15fe60-3236-4242-a699-a4e3392cf112",
+  "4-2": "4cfe6313-7f5e-4544-af84-d31bf718f65a",
+  "4-7": "3c9aa47d-88c2-455b-a63b-4be76b666a55",
+  "8-0": "5e474669-a4a2-4b90-a928-5ae7f845090c",
+  "8-4": "85e7a914-c8e6-41db-95df-c740dc2cf1b7",
+  "11-0": "b2b50b9a-a055-4b31-a609-8ec46f3add98",
+  "11-2": "8d16eb3d-b7e5-4c43-abda-a281be4d284a",
+  "11-4": "25ee768f-06e3-491c-ad8f-876b4c87ac42",
+  "11-6": "c5b69f75-f159-4749-873d-9a1d1a4eb878",
+  "11-9": "8744ec55-8d14-4631-99b4-c889a2d6013f",
+  "4-4": "8f8c5cbb-e5ba-4285-9e2c-86abcac9fd50",
+  "4-3": "38f451b9-22df-4784-b580-4e4db4b92dba",
+  "11-5": "85e7a914-c8e6-41db-95df-c740dc2cf1b7",
+  "9-3": "0e8ba0c3-47da-44d4-bab5-1c6f5d6e61a0",
+  "9-8": "0e8ba0c3-47da-44d4-bab5-1c6f5d6e61a0",
+  "9-5": "61687bed-4a66-4657-9252-df80ca1d1fbc",
+  "9-4": "d251acf8-4a1a-48d1-b3b7-d9513afeaac0",
+  "9-9": "d251acf8-4a1a-48d1-b3b7-d9513afeaac0",
+  "5-0": "e9f59c82-de76-4a18-a849-192532ff9b2d",
+  "5-4": "9f9e9ae3-88d8-467b-8969-28d253cc4687",
+  "5-2": "e0f6bbed-cea5-41c1-b787-478f21255898",
+  "5-7": "3ea207ed-b92e-4e71-9ce6-5c0d8afd4265",
+  "5-6": "5b3d1005-eb3b-41bb-8ac6-a025263d8106",
+  "5-5": "0f3b4bfe-aa16-43f2-8a11-d5586c6e6c8f",
+  "5-8": "7c1743ec-7cd6-4da4-9e8c-b713ad4e634a",
+  "6-1": "27e84e56-31d3-4813-91ba-602cb52890f1",
+  "7-6": "06810fd3-a12e-4185-829b-36b3c814ce97",
+  "7-7": "f7f1d27d-6d5a-479d-8a06-fa53689bf61c",
+  "11-7": "8dc91ed4-cdca-4fab-9723-d3d42f382d34",
+  "13-0": "8dc91ed4-cdca-4fab-9723-d3d42f382d34",
+  "2-3": "d285316b-e1ea-4b50-933a-bb5fd13549c1",
+  "3-8": "295fb45a-c8bb-477e-816f-b0706b4d9984",
+  "2-10": "6e497c43-d4da-4e12-b100-d4d38dc2a7ff",
+  "14-4": "c21c733a-18f4-4cdc-b1e8-1ff6b996c0a3",
+  "9-1": "6e31f304-024a-41a2-97a5-5a7ced0345a8",
+  "9-7": "6e31f304-024a-41a2-97a5-5a7ced0345a8",
+  "9-12": "6e31f304-024a-41a2-97a5-5a7ced0345a8",
+  "3-4": "fc588cfe-ff2b-4a44-abbd-d76359ce778f",
+  "4-6": "fc588cfe-ff2b-4a44-abbd-d76359ce778f",
+  "8-1": "fc588cfe-ff2b-4a44-abbd-d76359ce778f",
+  "11-3": "d274138a-7c29-4ddf-9ea2-2f9d3c1a24a0",
+  "6-0": "17854bdb-0121-4327-80a0-699fdecd1aaa",
+  "5-1": "54748282-5bf7-496c-8db9-a9aa3b7f57ac",
+  "5-3": "82480f3f-6f11-4feb-8c4e-b32c0aca2c53",
+  "7-5": "d6592baa-0dc6-4549-a0cb-3b93a3b0e260",
+  "14-1": "939fab6f-224f-43cb-8c38-aa454aa89e2b",
+  "14-3": "f43ffe63-2c96-4b6c-8fae-84d0d22d6466",
+  "14-0": "f82b95f5-13da-4acd-b378-7d3f6864919f",
+  "9-0": "b03f0bdc-ebd5-44df-a16a-1a180a88873a",
+  "9-2": "b03f0bdc-ebd5-44df-a16a-1a180a88873a",
+  "9-10": "b03f0bdc-ebd5-44df-a16a-1a180a88873a",
+  "9-6": "bbe154ae-af21-49dd-8129-90077e61c991",
+  "9-11": "bbe154ae-af21-49dd-8129-90077e61c991",
+  "14-2": "e64ed3c8-1874-43cd-8ea7-9cf55237aa4b",
+  "5-9": "180356b5-0596-4333-891f-e48c526a0803",
+  "8-2": "b1417e49-48ad-4827-bfd6-94580ecbecd7"
+};
+function watchLink(id,title,m){
+  if(!m||scheduled.items.some(item=>item.old===id))return '';
+  const page=disneyPages[id];
+  const url=page?'https://www.disneyplus.com/ja-jp/browse/entity-'+page:
+    'https://www.themoviedb.org/'+m.type+'/'+m.id+'/watch?locale=JP';
+  const label=page?'Disney+':'配信先';
+  const hint=page?'Disney+で開く':'TMDBで日本の配信先を確認';
+  return `<a class="watch-link" target="_blank" rel="noopener noreferrer" href="${esc(url)}" aria-label="${esc(title)}を${hint}" title="${hint}">▶ ${label} ↗</a>`;
+}
 function checkRow(it){
   const id=it.old,m=catalog[id],title=displayTitle(it),numbers=episodeNumbers(id);
   const seen=watched(id),opened=openEpisodes.has(id);
@@ -527,7 +674,7 @@ function checkRow(it){
     <div class="item-main">
       <span class="item-actions">${toggle}<a class="detail-link" href="https://www.themoviedb.org/${esc(route)}${m||series?'?language=ja-JP':'&amp;language=ja-JP'}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}をTMDBで開く">${m?'詳細':series?'シリーズ詳細':'TMDBで検索'} ↗</a></span>
       <label for="work-${id}" class="item-title">${esc(title)}</label>
-      <div class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}</div>
+      <div class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}${watchLink(id,title,m)}</div>
     </div>
   </div>
     ${numbers.length?`<div class="episodes" id="episodes-${id}" ${opened?'':'hidden'}>${rows}</div>`:''}`;
@@ -1120,6 +1267,24 @@ async function importGuestProgress(sdk,db,ref,isCurrent){
   if(isCurrent()&&JSON.stringify(guest())===JSON.stringify(local))putLocal(KEY,'{}');
 }
 
+// 旧版の端末設定を初回だけ移行。別端末が先に保存した設定は上書きしない。
+async function migrateLayouts(sdk,db,ref,isCurrent){
+  const marker='marvel-layout-migrated-v1';
+  if(getLocal(marker))return;
+  const saved={};
+  for(const [order,layout] of guestLayouts){
+    if(getLocal(layoutKey(order)))saved[order]=encodeLayout(order,layout);
+  }
+  if(Object.keys(saved).length){
+    await sdk.runTransaction(db,async tx=>{
+      const doc=await tx.get(ref);
+      if(!isCurrent()||doc.data()?.progress?.layouts)return;
+      tx.set(ref,{progress:{layouts:saved}},{merge:true});
+    });
+  }
+  if(isCurrent())putLocal(marker,'1');
+}
+
 function bindAccount(authSDK,auth,sdk,db){
   let unsubscribe=null,epoch=0,pending=0,failed=false;
   function actions(){
@@ -1160,11 +1325,13 @@ function bindAccount(authSDK,auth,sdk,db){
     $('shareDialog').close();
     $('excludeDialog').close();
     saveCloud=null;
+    writeLayout=null;
     pending=0;
     failed=false;
     account=user;
     syncing=!!user;
     state=user?{}:guest();
+    restoreLayouts(null);
     actions();
     render();
   }
@@ -1176,7 +1343,7 @@ function bindAccount(authSDK,auth,sdk,db){
       setStatus('クラウドに保存中…');
       actions();
       try{
-        await sdk.setDoc(ref,{progress:clean(patch)},{merge:true});
+        await sdk.setDoc(ref,{progress:patch},{merge:true});
       }catch(e){
         if(isCurrent())setStatus('保存失敗: '+(e.code||'通信エラー')+'。バックアップを推奨します。');
       }finally{
@@ -1200,22 +1367,39 @@ function bindAccount(authSDK,auth,sdk,db){
       actions();
       render();
     }
+    let lastLayout='',published='';
     function receive(snap){
       if(!isCurrent())return;
       const {hasPendingWrites,fromCache}=snap.metadata;
-      state=clean(snap.data()?.progress);
+      const progress=snap.data()?.progress;
+      const layoutSignature=JSON.stringify(progress?.layouts||{});
+      if(lastLayout!==layoutSignature){
+        lastLayout=layoutSignature;
+        restoreLayouts(progress);
+      }
+      state=clean(progress);
       syncing=false;
       const status=hasPendingWrites?'同期中…':fromCache?'オフライン（キャッシュ）':'クラウド同期済み';
       setStatus((user.displayName||'Googleアカウント')+' · '+status);
       actions();
       render();
-      if(!hasPendingWrites&&!fromCache)friendSession?.publishProgress();
+      if(!hasPendingWrites&&!fromCache){
+        const signature=snapshotHash(state);
+        if(signature!==published){
+          published=signature;
+          friendSession?.publishProgress();
+        }
+      }
     }
     try{
       await importGuestProgress(sdk,db,ref,isCurrent);
       if(!isCurrent())return;
+      try{await migrateLayouts(sdk,db,ref,isCurrent)}catch{}
+      if(!isCurrent())return;
       startFriendSession(sdk,db,user.uid,ref);
-      saveCloud=progressWriter(ref,isCurrent);
+      const write=progressWriter(ref,isCurrent);
+      saveCloud=patch=>write(clean(patch));
+      writeLayout=(order,value)=>write({layouts:{[order]:value}});
       unsubscribe=sdk.onSnapshot(ref,{includeMetadataChanges:true},receive,syncError);
     }catch(e){syncError(e)}
   });
@@ -1231,4 +1415,17 @@ async function initFirebase(){
  }catch(e){setStatus('Googleログインを準備できませんでした。端末内に保存します。')}
 }
 if(!viewing)initFirebase();
+if('serviceWorker' in navigator&&['https:','http:'].includes(location.protocol)){
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  const button=$('installApp');
+  button.hidden=false;
+  button.onclick=async()=>{
+    button.hidden=true;
+    await event.prompt();
+  };
+});
+window.addEventListener('appinstalled',()=>$('installHelp').hidden=true);
 </script></body></html>
