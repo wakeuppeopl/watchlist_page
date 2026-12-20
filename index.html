@@ -53,7 +53,11 @@ dialog .close{float:right;margin:0 0 6px 8px}
 #bigPoster{clear:both;display:block;margin:auto;max-width:100%;max-height:70dvh;border-radius:8px;object-fit:contain}
 #shareURL{width:100%;padding:10px;background:#0d131d;border:1px solid #485269;border-radius:8px;color:inherit}
 [hidden]{display:none!important}
-#excludeDialog{width:min(520px,94vw)}
+#excludeDialog{width:min(520px,94vw);padding:0;overflow:hidden}
+#excludeDialog[open]{display:flex;flex-direction:column}
+#excludeBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px}
+#excludeFooter{flex:none;padding:10px 16px 14px;border-top:1px solid var(--line);background:#101521}
+#excludeFooter button{min-height:44px;flex:1}
 #excludeDialog fieldset{border:1px solid var(--line);padding:8px;border-radius:10px;margin:10px 0}
 #excludeDialog legend{font-weight:600;font-size:14px}
 #excludePrereqs>label{font-weight:600}
@@ -66,7 +70,7 @@ dialog .close{float:right;margin:0 0 6px 8px}
 #excludeWorks{max-height:30dvh;overflow:auto;overscroll-behavior:contain}
 #excludeWorks label+label{border-top:1px solid var(--line)}
 #excludeWorks label:has(:disabled){color:var(--muted)}
-.exclude-actions{display:flex;align-items:center;justify-content:space-between}
+.exclude-actions{display:flex;gap:10px;margin-top:8px}
 #applyExclusions{background:#862535;border-color:#d85663}
 #excludeSummary{font-size:13px;color:var(--muted)}
 #excludeBtn.active{border-color:#d85663;color:#ffb9bf}
@@ -173,6 +177,7 @@ dialog .close{float:right;margin:0 0 6px 8px}
   </div>
 </dialog>
 <dialog id="excludeDialog" aria-labelledby="excludeTitle">
+  <div id="excludeBody">
   <button class="close" type="button">閉じる</button><h2 id="excludeTitle">除外設定</h2>
   <p>選んだ作品は一覧・進捗・視聴時間から外れます。視聴記録は残り、除外を解除すると戻ります。</p>
   <fieldset><legend>種類ごとに除外</legend><div id="excludeTypes"></div></fieldset>
@@ -184,8 +189,11 @@ dialog .close{float:right;margin:0 0 6px 8px}
     <input type="search" id="excludeSearch" placeholder="作品名を検索" aria-label="除外する作品を検索">
     <div id="excludeWorks"></div>
   </fieldset>
-  <div id="excludeSummary" role="status"></div>
-  <div class="exclude-actions"><button id="clearExclusions">すべて解除</button><button id="applyExclusions">適用</button></div>
+  </div>
+  <div id="excludeFooter">
+    <div id="excludeSummary" role="status"></div>
+    <div class="exclude-actions"><button id="clearExclusions">すべて解除</button><button id="applyExclusions">適用</button></div>
+  </div>
 </dialog>
 <dialog id="viewer" aria-labelledby="posterTitle">
   <button class="close" type="button">閉じる</button><h2 id="posterTitle"></h2>
@@ -690,6 +698,7 @@ $('excludeBtn').onclick=()=>{
   draft=new Set(state.excluded);
   showDraft();
   $('excludeDialog').showModal();
+  $('excludeBody').scrollTop=0;
 };
 $('excludeSearch').oninput=renderChoices;
 $('excludeDialog').onchange=e=>{
