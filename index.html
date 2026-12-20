@@ -73,7 +73,14 @@ function putLocal(k,v){try{localStorage.setItem(k,v);return true}catch{return fa
 function guest(){try{return clean(JSON.parse(getLocal(KEY)||'{}'))}catch{return {}}}
 let state=guest(), posterMode=getLocal('marvel-poster-mode')==='on';
 let account=null, syncing=false, saveCloud=null;
-const firebaseConfig = /* FIREBASE_CONFIG_START */ {} /* FIREBASE_CONFIG_END */;
+const firebaseConfig = /* FIREBASE_CONFIG_START */ {
+  apiKey: "AIzaSyBDao2c1nYZ6O1i68dQZXubKZirM43y5LY",
+  authDomain: "mcu-watchlist-5c08e.firebaseapp.com",
+  projectId: "mcu-watchlist-5c08e",
+  storageBucket: "mcu-watchlist-5c08e.firebasestorage.app",
+  messagingSenderId: "532356381151",
+  appId: "1:532356381151:web:f1a77eedd70d1f942e6c6a"
+} /* FIREBASE_CONFIG_END */;
 const posters = /* POSTERS_START */ {} /* POSTERS_END */;
 function setStatus(t){$('authStatus').textContent=t}
 function saveGuest(){if(!putLocal(KEY,JSON.stringify(state)))setStatus('端末内に保存できません。バックアップを推奨します。')}
@@ -195,7 +202,7 @@ render();
 async function initFirebase(){
  if(!firebaseConfig.apiKey||!firebaseConfig.projectId||!firebaseConfig.authDomain){setStatus('端末内に保存 · Googleログイン未設定');return}
  try{
-  const base='https://www.gstatic.com/firebasejs/11.10.0/';
+  const base='https://www.gstatic.com/firebasejs/13.5.1/';
   const [appSDK,authSDK,dbSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   const app=appSDK.initializeApp(firebaseConfig),auth=authSDK.getAuth(app),db=dbSDK.getFirestore(app);
   let unsubscribe=null,epoch=0,pending=0;
