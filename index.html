@@ -13,9 +13,19 @@ html{overflow-anchor:none;scroll-behavior:auto}
 .foot a{color:#ff9a9d}.section-head{width:100%;text-align:left;color:inherit}
 @media(max-width:560px){.tree-content{margin-left:8px;padding-left:7px}.toolbar{gap:6px;padding:8px} .toolbar button{font-size:12px;padding:7px 9px}}
 #expand{min-width:calc(6em + 30px)}#posterBtn{min-width:calc(7em + 30px)}@media(max-width:560px){#expand{min-width:92px}#posterBtn{min-width:98px}}
-.work-actions{display:flex;gap:8px;align-items:center;margin:0 4px 8px 35px;flex-wrap:wrap}
-.work-actions a,.work-actions button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid #414d64;border-radius:8px;background:#202838;color:#dae4f7;text-decoration:none}
-.work-actions a{margin-left:auto}.work-actions a:hover,.work-actions button:hover{border-color:#ff868d}
+.item-title{cursor:pointer}
+.item-title::after{content:"";position:absolute;inset:0}
+.item input,.detail-link,.meta button{position:relative;z-index:1}
+.detail-link,.meta button{font:inherit;font-size:12px;line-height:18px;padding:1px 7px;border:1px solid #414d64;border-radius:6px;background:#202838;color:#dae4f7;text-decoration:none;white-space:nowrap}
+.detail-link{float:right;margin-left:7px}
+.meta{clear:both;align-items:center;gap:4px}
+.meta button{margin-left:auto;font-size:11px;line-height:17px;padding:1px 5px}
+.detail-link:hover,.meta button:hover{border-color:#ff868d}
+@media(max-width:560px){
+ .item{gap:7px;padding-inline:0}.item:not(.with-poster) .item-main{padding-right:36px}
+ .meta{column-gap:3px}.meta button{padding-inline:3px}.tag{padding-inline:3px}
+ .detail-link{padding-inline:5px}
+}
 .episodes{margin:0 4px 10px 22px;padding:4px 10px;border-left:2px solid #54627c;background:#101723;border-radius:0 8px 8px 0}
 .episode{display:flex;align-items:center;gap:9px;font-size:13px;min-height:42px;cursor:pointer;overflow-wrap:anywhere;padding:6px 0}
 .episode+.episode{border-top:1px solid #283347}
@@ -150,13 +160,20 @@ function checkRow(it){
   const seen=watched(id),opened=openEpisodes.has(id);
   const series=catalog[upcomingSeries[id]];
   const route=m?m.type+'/'+m.id+(m.season?'/season/'+m.season:''):series?'tv/'+series.id:'search?query='+encodeURIComponent(it.x[1]);
-  const toggle=numbers.length?`<button type="button" data-episodes="${id}" aria-controls="episodes-${id}" aria-expanded="${opened}">${opened?'▾':'▸'} 各話　${seen.length} / ${numbers.length}</button>`:'';
+  const toggle=numbers.length?`<button type="button" data-episodes="${id}" aria-controls="episodes-${id}" aria-expanded="${opened}">${opened?'▾':'▸'} 各話 ${seen.length}/${numbers.length}</button>`:'';
   const rows=opened?numbers.map(n=>{
     const name=m.episodes[n];
     return `<label class="episode"><input type="checkbox" data-work="${id}" data-episode="${n}" ${syncing?'disabled':''} ${seen.includes(n)?'checked':''}><span>第${n}話</span>${name==='第'+n+'話'?'':esc(name)}</label>`;
   }).join(''):'';
-  return `<label class="item ${posterMode?'with-poster':''} ${state[id]?'done':''}"><input type="checkbox" data-id="${id}" ${syncing?'disabled':''} ${state[id]?'checked':''}>${posterHTML(id)}<span class="item-main"><span class="item-title">${esc(title)}</span><span class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}</span></span></label>
-    <div class="work-actions">${toggle}<a href="https://www.themoviedb.org/${esc(route)}${m||series?'?language=ja-JP':'&amp;language=ja-JP'}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}をTMDBで開く">${m?'詳細':series?'シリーズ詳細':'TMDBで検索'} ↗</a></div>
+  return `<div class="item ${posterMode?'with-poster':''} ${state[id]?'done':''}">
+    <input type="checkbox" id="work-${id}" data-id="${id}" ${syncing?'disabled':''} ${state[id]?'checked':''}>
+    ${posterHTML(id)}
+    <div class="item-main">
+      <a class="detail-link" href="https://www.themoviedb.org/${esc(route)}${m||series?'?language=ja-JP':'&amp;language=ja-JP'}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}をTMDBで開く">${m?'詳細':series?'シリーズ詳細':'TMDBで検索'} ↗</a>
+      <label for="work-${id}" class="item-title">${esc(title)}</label>
+      <div class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}${toggle}</div>
+    </div>
+  </div>
     ${numbers.length?`<div class="episodes" id="episodes-${id}" ${opened?'':'hidden'}>${rows}</div>`:''}`;
 }
 function disclosure(key,title,content,level=1){
