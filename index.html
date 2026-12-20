@@ -17,15 +17,15 @@ html{overflow-anchor:none;scroll-behavior:auto}
 @media(max-width:560px){.tree-toggle{gap:5px;padding-inline:7px}.tree-count{font-size:11px}}
 .item-title{cursor:pointer}
 .item-title::after{content:"";position:absolute;inset:0}
-.item input,.detail-link,.meta button{position:relative;z-index:1}
-.detail-link,.meta button{font:inherit;font-size:12px;line-height:18px;padding:1px 7px;border:1px solid #414d64;border-radius:6px;background:#202838;color:#dae4f7;text-decoration:none;white-space:nowrap}
-.detail-link{float:right;margin-left:7px}
+.item input,.detail-link,.item-actions button{position:relative;z-index:1}
+.detail-link,.item-actions button{font:inherit;font-size:12px;line-height:18px;padding:1px 7px;border:1px solid #414d64;border-radius:6px;background:#202838;color:#dae4f7;text-decoration:none;white-space:nowrap}
+.item-actions{float:right;display:flex;align-items:center;gap:5px;margin-left:7px}
 .meta{clear:both;align-items:center;gap:4px}
-.meta button{margin-left:auto;font-size:11px;line-height:17px;padding:1px 5px}
-.detail-link:hover,.meta button:hover{border-color:#ff868d}
+.item-actions button{font-variant-numeric:tabular-nums}
+.detail-link:hover,.item-actions button:hover{border-color:#ff868d}
 @media(max-width:560px){
  .item{gap:7px;padding-inline:0}.item:not(.with-poster) .item-main{padding-right:36px}
- .meta{column-gap:3px}.meta button{padding-inline:3px}.tag{padding-inline:3px}
+ .meta{column-gap:3px}.item-actions{gap:3px;margin-left:4px}.item-actions button{padding-inline:3px;font-size:11px}.tag{padding-inline:3px}
  .detail-link{padding-inline:5px}
 }
 .episodes{margin:0 4px 10px 22px;padding:4px 10px;border-left:2px solid #54627c;background:#101723;border-radius:0 8px 8px 0}
@@ -171,9 +171,9 @@ function checkRow(it){
     <input type="checkbox" id="work-${id}" data-id="${id}" ${syncing?'disabled':''} ${state[id]?'checked':''}>
     ${posterHTML(id)}
     <div class="item-main">
-      <a class="detail-link" href="https://www.themoviedb.org/${esc(route)}${m||series?'?language=ja-JP':'&amp;language=ja-JP'}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}をTMDBで開く">${m?'詳細':series?'シリーズ詳細':'TMDBで検索'} ↗</a>
+      <span class="item-actions">${toggle}<a class="detail-link" href="https://www.themoviedb.org/${esc(route)}${m||series?'?language=ja-JP':'&amp;language=ja-JP'}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}をTMDBで開く">${m?'詳細':series?'シリーズ詳細':'TMDBで検索'} ↗</a></span>
       <label for="work-${id}" class="item-title">${esc(title)}</label>
-      <div class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}${toggle}</div>
+      <div class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}</div>
     </div>
   </div>
     ${numbers.length?`<div class="episodes" id="episodes-${id}" ${opened?'':'hidden'}>${rows}</div>`:''}`;
