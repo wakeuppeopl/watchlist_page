@@ -466,8 +466,39 @@ function renderStats(){
   $('bar').style.width=percent+'%';
 }
 
-const openNodes=new Set();
-const openEpisodes=new Set();
+// 開閉はブラウザごとの表示設定。検索中の自動展開と共有画面は保存しない。
+const layoutKey=order=>'marvel-layout-v1-'+order;
+function loadLayout(order){
+  let saved;
+  try{saved=JSON.parse(getLocal(layoutKey(order)))}catch{}
+  const closed=new Set(Array.isArray(saved?.closed)?saved.closed:[scheduled.title]);
+  return {
+    closedPhases:new Set(orders[order].flatMap((g,i)=>closed.has(g.title)?[i]:[])),
+    openNodes:new Set(Array.isArray(saved?.nodes)?saved.nodes:[]),
+    openEpisodes:new Set(Array.isArray(saved?.episodes)?saved.episodes:[])
+  };
+}
+const layouts=new Map(Object.keys(orders).map(order=>[order,loadLayout(order)]));
+let {closedPhases,openNodes,openEpisodes}=layouts.get($('order').value);
+function saveLayout(){
+  const order=$('order').value;
+  if(viewing||closedPhases!==layouts.get(order).closedPhases)return;
+  putLocal(layoutKey(order),JSON.stringify({
+    closed:[...closedPhases].map(i=>orders[order][i].title),
+    nodes:[...openNodes],episodes:[...openEpisodes]
+  }));
+}
+function selectLayout(){
+  const layout=layouts.get($('order').value);
+  if($('search').value.trim()||$('filter').value!=='all'||$('kind').value){
+    closedPhases=new Set();
+    openNodes=new Set();
+    openEpisodes=new Set(layout.openEpisodes);
+    openMatches();
+  }else{
+    ({closedPhases,openNodes,openEpisodes}=layout);
+  }
+}
 // 未登録の新シーズンは、既存シーズンからシリーズだけを特定する。
 const upcomingSeries={'12-10':'8-4','12-11':'8-2','12-12':'11-4'};
 function displayTitle(it){
@@ -550,6 +581,7 @@ function render(){
   document.querySelectorAll('[data-episodes]').forEach(el=>el.onclick=()=>{
     const id=el.dataset.episodes;
     if(openEpisodes.has(id))openEpisodes.delete(id);else openEpisodes.add(id);
+    saveLayout();
     render();
     document.querySelector('[data-episodes="'+id+'"]')?.focus({preventScroll:true});
   });
@@ -562,6 +594,7 @@ function render(){
     const i=Number(el.dataset.phase), closing=!closedPhases.has(i);
     const stuck=el.parentElement.getBoundingClientRect().top < stickyTop('phase');
     if(closing)closedPhases.add(i);else closedPhases.delete(i);
+    saveLayout();
     render();
     if(closing&&stuck){
       const heads=[...document.querySelectorAll('[data-phase]')];
@@ -574,6 +607,7 @@ function render(){
     const level=parent.classList.contains('level-2')?'series':'group';
     const stuck=parent.getBoundingClientRect().top<stickyTop(level);
     if(closing)openNodes.delete(k);else openNodes.add(k);
+    saveLayout();
     render();
     if(closing&&stuck){const target=[...document.querySelectorAll('[data-node]')].find(x=>x.dataset.node===k);if(target)scrollToElement(target.parentElement,stickyTop(level))}
   }));
@@ -594,10 +628,7 @@ function render(){
   posterUI();
   renderStats();
 }
-const closedByOrder=new Map(Object.keys(orders).map(key=>[key,new Set()]));
-let closedPhases=closedByOrder.get($('order').value);
 $('order').onchange=()=>{
-  closedPhases=closedByOrder.get($('order').value);
   if(!viewing)putLocal(orderKey,$('order').value);
   showResults();
 };
@@ -627,7 +658,7 @@ function allExpanded(){
 }
 function showResults(){
   const scrolled=$('list').getBoundingClientRect().top<stickyTop('phase');
-  if($('search').value.trim()||$('filter').value!=='all'||$('kind').value)openMatches();
+  selectLayout();
   render();
   if(scrolled)scrollToElement($('list'),stickyTop('phase'));
 }
@@ -711,6 +742,7 @@ $('applyExclusions').onclick=()=>{
   $('excludeDialog').close();
   const scrolled=$('list').getBoundingClientRect().top<stickyTop('phase');
   $('kind').value='';
+  selectLayout();
   updateProgress({excluded:[...draft]});
   if(scrolled)scrollToElement($('list'),stickyTop('phase'));
 };
@@ -721,6 +753,7 @@ $('expand').addEventListener('click',()=>{
     if($('order').value==='recommended')openNodes.clear();
     openEpisodes.clear();
   }else openMatches();
+  saveLayout();
   render();
   if(closing)scrollToElement($('list'),stickyTop('phase'));
 });
