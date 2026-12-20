@@ -68,6 +68,25 @@ dialog .close{float:right;margin:0 0 6px 8px}
 #excludeSummary{font-size:13px;color:var(--muted)}
 #excludeBtn.active{border-color:#d85663;color:#ffb9bf}
 @media(max-width:560px){.toolbar select,.toolbar input[type=search]{padding:7px 5px;font-size:13px}.toolbar input[type=search]{min-width:105px}.toolbar button{padding:7px 6px}}
+#compareDialog{width:min(640px,95vw)}
+.friend-form,.friend-controls,.order-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.friend-form input{flex:1;min-width:140px;width:100%;padding:10px;color:inherit;background:#101521;border:1px solid #485269;border-radius:8px}
+.friend-controls{justify-content:space-between;margin:12px 0;font-size:13px}
+.friend-controls select{max-width:100%}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scores div{border:1px solid var(--line);background:#101521;padding:12px;border-radius:10px;font-size:13px}
+.scores b{display:block;font-size:22px;color:#77e1c3}
+.scores div+div b{color:#a3c2ff}
+.compare-row{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:4px;align-items:center;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.compare-row span{text-align:center;font-size:12px}
+.compare-row span:first-of-type{color:#77e1c3}.compare-row span+span{color:#a3c2ff}
+#comparisonList{max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+#comparisonList summary{cursor:pointer}
+#comparisonList .ep-diff{color:var(--muted);padding-left:12px;font-size:12px}
+#compareError{color:#ffb9bf}
+.order-row{margin:12px 0;font-size:13px;color:var(--muted)}
+.order-row select{padding:7px 9px}.order-row small{flex:1;min-width:160px;font-size:12px}
+@media(max-width:560px){.time-row>button{flex:1}.time-grid{flex-basis:100%}}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>日本公開・配信順をベースに、関連作品を本編の前にまとめた視聴リスト。</p></header>
 <div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>進捗対象</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
@@ -78,12 +97,45 @@ dialog .close{float:right;margin:0 0 6px 8px}
     <span>合計時間<b id="timeTotal"></b></span>
   </div>
   <button id="share" type="button">進捗を共有</button>
+  <button id="compare" type="button">フレンド比較</button>
 </div>
 <details class="time-info"><summary>視聴時間の計算方法</summary><p id="timeNote"></p></details>
 <div class="toolbar"><input id="search" type="search" placeholder="作品名で検索"><select id="filter" aria-label="視聴状態"><option value="all">視聴状態</option><option value="todo">未視聴だけ</option><option value="done">視聴済みだけ</option></select><select id="kind" aria-label="種類"><option value="">全種類</option></select><button id="excludeBtn">除外設定</button><button id="expand">すべて開く</button><button id="export">進捗を書き出す</button><button id="importBtn">読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div>
+<div class="order-row"><label for="order">並び順</label>
+  <select id="order"><option value="recommended">推奨順</option><option value="release">公開順</option><option value="timeline">時系列順</option></select>
+  <small id="orderNote"></small>
+</div>
 <div id="list"></div>
 <div class="foot">未ログイン時はブラウザ内に保存します。Googleログイン後はアカウントごとにクラウド同期します。バックアップには「進捗を書き出す」を使ってください。<br>非公式のファンサイトです。<br><strong>クレジット</strong>　ポスターデータ提供　<a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="https://files.readme.io/29c6fee-blue_short.svg" alt="TMDB" width="105" style="vertical-align:middle" loading="lazy"></a><br>This product uses the TMDB API but is not endorsed or certified by TMDB. <span id="posterStatus"></span></div>
 </main>
+<dialog id="compareDialog" aria-labelledby="compareTitle">
+  <button class="close" type="button">閉じる</button>
+  <h2 id="compareTitle">フレンド比較</h2>
+  <p>相手の「進捗を共有」で作ったリンクを貼り付けてください。相手の進捗は共有時点のものです。自分の記録は相手に送信されません。</p>
+  <form class="friend-form" id="friendForm">
+    <input id="friendURL" type="url" aria-label="フレンドの共有リンク" placeholder="共有リンクを貼り付け" autocomplete="off" required>
+    <button type="submit">比較する</button>
+  </form>
+  <div id="compareError" role="alert"></div>
+  <div id="comparison" hidden>
+    <p id="commonSize"></p>
+    <div class="scores" id="scores"></div>
+    <div class="friend-controls">
+      <select id="difference" aria-label="比較する作品">
+        <option value="diff">進捗が違う作品</option>
+        <option value="both">2人とも視聴済み</option>
+        <option value="mine">自分だけ完了</option>
+        <option value="theirs">相手だけ完了</option>
+        <option value="next">2人とも未着手</option>
+        <option value="all">共通の全作品</option>
+      </select>
+      <span id="matchCount"></span>
+      <button id="forgetFriend">比較を解除</button>
+    </div>
+    <div class="compare-row"><strong>作品・シーズン</strong><span>自分</span><span>相手</span></div>
+    <div id="comparisonList"></div>
+  </div>
+</dialog>
 <dialog id="excludeDialog" aria-labelledby="excludeTitle">
   <button class="close" type="button">閉じる</button><h2 id="excludeTitle">除外設定</h2>
   <p>選んだ作品は一覧・進捗・視聴時間から外れます。視聴記録は残り、除外を解除すると戻ります。</p>
@@ -167,8 +219,62 @@ function collect(items){
 function collectGroups(gs){(gs||[]).forEach(g=>collect(g.items))}
 groups.forEach(g=>{collect(g.items);if(g.prereqById)Object.values(g.prereqById).forEach(collectGroups)});
 const all=flatItems;
+const orderedItems=[];
+for(const group of groups)for(const item of group.items){
+  for(const child of group.prereqById?.[item.old]||[])orderedItems.push(...child.items);
+  orderedItems.push(item);
+}
+const scheduled=groups.find(g=>g.excludeFromProgress);
+const mainWorks=orderedItems.filter(it=>!scheduled.items.includes(it));
+const byId=new Map(orderedItems.map(it=>[it.old,it]));
+// 同時期・複数年代にまたがる作品は視聴の目安。別世界は本編と分ける。
+const storyOrder=[
+  ['過去の物語〜1990年代','11-2 0-4 15-3 2-8'],
+  ['アベンジャーズ結成まで','0-1 0-2 0-0 15-0 15-1 0-3 0-5 15-2'],
+  ['結成後〜2015年ごろ','1-0 15-4 1-1 1-2 1-3 2-2 3-13 4-3 9-0 9-1 1-4 1-5 9-2 9-3'],
+  ['シビル・ウォー〜エンドゲーム','2-0 3-3 9-4 9-5 2-3 9-6 2-1 2-5 9-7 9-8 9-9 9-10 9-11 9-12 2-4 2-7 2-6 2-9'],
+  ['エンドゲーム後〜2024年ごろ','3-0 3-2 4-4 3-5 3-1 2-10 3-8 3-6 3-7 3-10'],
+  ['2025年ごろ','3-9 3-16 4-7 3-14 3-11 3-12 11-0 3-15 3-17 11-4'],
+  ['2026年ごろ以降','4-0 4-1 4-2 4-5 8-0 8-4 8-3 10-0 11-6 11-5 11-8 11-9 11-10'],
+  ['別世界・分岐した物語','3-4 4-6 8-1 11-3 8-2 11-1 13-0 11-7'],
+  ['スパイダーマン関連','14-0 14-1 14-2 14-3 14-4'],
+  ['X-MEN・デッドプール関連','5-4 5-3 5-0 5-1 5-2 5-5 5-6 5-7 5-9 6-0 6-1 5-8 4-8'],
+  ['その他の関連作・短編','7-0 7-1 7-2 7-3 7-4 7-5 7-6 7-7 15-5 15-6 15-7']
+];
+function timelineGroups(){
+  const remaining=new Set(mainWorks);
+  const result=storyOrder.map(([title,ids])=>({
+    title,items:ids.split(' ').map(id=>byId.get(id)).filter(it=>remaining.delete(it))
+  }));
+  if(remaining.size)result.push({title:'年代未確認',items:[...remaining]});
+  return [...result,scheduled];
+}
+function releaseGroups(){
+  function date(it){
+    const [,year,month,day]=it.x[2].match(/(\d{4})(?:\/(\d+)\/(\d+))?/)||[];
+    return year ? Number(year)*10000+Number(month||13)*100+Number(day||0) : Infinity;
+  }
+  const years=new Map();
+  for(const item of [...mainWorks].sort((a,b)=>date(a)-date(b))){
+    const year=Number.isFinite(date(item))?Math.floor(date(item)/10000)+'年':'時期未定';
+    if(!years.has(year))years.set(year,[]);
+    years.get(year).push(item);
+  }
+  return [...Array.from(years,([title,items])=>({title,items})),
+    {...scheduled,items:[...scheduled.items].sort((a,b)=>date(a)-date(b))}];
+}
+const orders={recommended:groups,release:releaseGroups(),timeline:timelineGroups()};
+const orderHints={
+  recommended:'関連作は本編の直前にまとめて表示します。',
+  release:'登録済みの公開・配信日順。年のみの短編は各年の最後、公開予定は別枠です。',
+  timeline:'作中年代の目安です。別世界や分岐はシリーズ別にまとめ、一部は鑑賞順を優先しています。'
+};
 const KEY='marvel-watchlist-2026-v1';
 const $=id=>document.getElementById(id);
+const orderKey='marvel-watch-order';
+const storedOrder=getLocal(orderKey);
+if(Object.hasOwn(orders,storedOrder))$('order').value=storedOrder;
+const currentGroups=()=>orders[$('order').value];
 const allowedIds=new Set(all.map(x=>x.id));
 const types=['映画','ドラマ','アニメ','短編シリーズ','SP映画','SP短編'];
 const exclusionKeys=new Set([...allowedIds,...types]);
@@ -287,6 +393,7 @@ function renderTime(){
 }
 function renderStats(){
   renderTime();
+  if($('compareDialog').open)renderComparison();
   $('share').disabled=syncing;
   const done=progressItems.filter(item=>state[item.id]).length;
   const total=progressItems.length;
@@ -347,7 +454,8 @@ function render(){
   $('excludeBtn').disabled=syncing;
   const q=$('search').value.trim().toLowerCase(),f=$('filter').value;
   let out='';
-  groups.forEach((g,gi)=>{
+  $('orderNote').textContent=orderHints[$('order').value];
+  currentGroups().forEach((g,gi)=>{
     let body='';
     (g.items||[]).forEach(it=>{
       const childGroups=g.prereqById?.[it.old];
@@ -424,7 +532,13 @@ function render(){
   posterUI();
   renderStats();
 }
-const closedPhases=new Set();
+const closedByOrder=new Map(Object.keys(orders).map(key=>[key,new Set()]));
+let closedPhases=closedByOrder.get($('order').value);
+$('order').onchange=()=>{
+  closedPhases=closedByOrder.get($('order').value);
+  if(!viewing)putLocal(orderKey,$('order').value);
+  showResults();
+};
 function belongsTo(g,id){
   const ids=[];
   function add(items){(items||[]).forEach(it=>ids.push(it.old))}
@@ -504,8 +618,8 @@ $('applyExclusions').onclick=()=>{
 $('expand').addEventListener('click',()=>{
   const closing=allExpanded();
   if(closing){
-    groups.forEach((_,i)=>closedPhases.add(i));
-    openNodes.clear();
+    currentGroups().forEach((_,i)=>closedPhases.add(i));
+    if($('order').value==='recommended')openNodes.clear();
     openEpisodes.clear();
   }else openMatches();
   render();
@@ -521,6 +635,76 @@ for(const dialog of document.querySelectorAll('dialog')){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
   };
 }
+let friend=null;
+function compareLabel(id,data){
+  const count=episodeNumbers(id).length;
+  if(count)return watched(id,data).length+'/'+count+'話';
+  return data[id]?'完了':'未視聴';
+}
+function renderComparison(){
+  $('comparison').hidden=!friend||syncing;
+  if(!friend)return;
+  $('compareError').textContent=syncing?'自分の進捗を読み込み中…':'';
+  if(syncing)return;
+  const skip=exclusionsFor(friend.excluded);
+  const common=mainWorks.filter(it=>!excluded.has(it.old)&&!skip.has(it.old));
+  $('commonSize').textContent='共通の対象 '+common.length+'件（公開予定とどちらかが除外した作品を除く）';
+  function score(label,data){
+    const n=common.filter(it=>data[it.old]).length;
+    const rate=common.length?Math.round(100*n/common.length)+'%':'—';
+    return `<div>${label}<b>${rate}</b>${n} / ${common.length} 視聴済み</div>`;
+  }
+  $('scores').innerHTML=score('自分',state)+score('フレンド',friend);
+  const rows=[];
+  for(const it of common){
+    const id=it.old,a=!!state[id],b=!!friend[id];
+    const mine=watched(id,state),theirs=watched(id,friend);
+    const episodes=episodeNumbers(id);
+    const different=a!==b||episodes.some(n=>mine.includes(n)!==theirs.includes(n));
+    const modes={all:true,both:a&&b,mine:a&&!b,theirs:b&&!a,diff:different,next:!a&&!b&&!mine.length&&!theirs.length};
+    if(!modes[$('difference').value])continue;
+    const cells=`<div>${episodes.length?'▸ ':''}${esc(displayTitle(it))}</div><span>${compareLabel(id,state)}</span><span>${compareLabel(id,friend)}</span>`;
+    if(!episodes.length){rows.push('<div class="compare-row">'+cells+'</div>');continue}
+    const episodeRows=episodes.map(n=>`<div class="compare-row ep-diff"><div>第${n}話 ${esc(catalog[id].episodes[n])}</div><span>${mine.includes(n)?'済':'—'}</span><span>${theirs.includes(n)?'済':'—'}</span></div>`).join('');
+    rows.push('<details><summary class="compare-row">'+cells+'</summary>'+episodeRows+'</details>');
+  }
+  $('matchCount').textContent=rows.length+'件';
+  $('comparisonList').innerHTML=rows.join('')||'<p>該当する作品はありません。</p>';
+}
+function clearFriend(){
+  friend=null;
+  $('friendURL').value='';
+  $('comparison').hidden=true;
+  $('comparisonList').replaceChildren();
+  $('compareError').textContent='';
+}
+function compareSnapshot(hash){
+  friend=readSnapshot(hash);
+  $('difference').value='diff';
+  renderComparison();
+  if(!friend)$('compareError').textContent='このサイトの「進捗を共有」で作ったリンクを入力してください。';
+  else $('friendURL').value='';
+}
+$('friendForm').onsubmit=e=>{
+  e.preventDefault();
+  let hash='';
+  try{
+    const url=new URL($('friendURL').value.trim());
+    const target=url.origin+url.pathname;
+    if(target===location.origin+location.pathname||target==='https://wakeuppeopl.github.io/watchlist_page/')hash=url.hash;
+  }catch{}
+  compareSnapshot(hash);
+};
+$('difference').onchange=renderComparison;
+$('forgetFriend').onclick=clearFriend;
+$('compare').onclick=()=>{
+  if(viewing){
+    location.assign(location.pathname+'#compare='+location.hash.slice(6));
+    return;
+  }
+  $('compareDialog').showModal();
+  renderComparison();
+};
 $('bigPoster').onload=()=>{$('imageStatus').textContent=''};
 $('bigPoster').onerror=()=>{$('imageStatus').textContent='ポスターを読み込めませんでした。'};
 $('viewer').onclose=()=>$('bigPoster').removeAttribute('src');
@@ -545,6 +729,7 @@ $('sendURL').onclick=async()=>{
   catch(e){if(e.name!=='AbortError')$('copyStatus').textContent='リンクをコピーして共有してください。'}
 };
 if(viewing){
+  $('compare').textContent='自分の進捗と比較';
   const foot=document.querySelector('.foot');
   foot.firstChild.textContent='この共有画面の進捗は、自分のリストには保存されません。';
   for(const id of ['login','logout','importBtn','export','share','excludeBtn'])$(id).hidden=true;
@@ -554,9 +739,15 @@ if(viewing){
   own.textContent='自分のリストを開く';
   $('authStatus').after(own);
   if(snapshot&&state.excluded?.length)setStatus('共有された進捗（閲覧専用）・除外 '+state.excluded.length+'件');
-  if(!snapshot)for(const selector of ['.stats','.progress','.time-row','.time-info','.toolbar','#list'])document.querySelector(selector).hidden=true;
+  if(!snapshot)for(const selector of ['.stats','.progress','.time-row','.time-info','.toolbar','.order-row','#list'])document.querySelector(selector).hidden=true;
 }
 render();
+if(location.hash.startsWith('#compare=')){
+  const incoming='#view='+location.hash.slice(9);
+  history.replaceState(null,'',location.pathname+location.search);
+  $('compareDialog').showModal();
+  compareSnapshot(incoming);
+}
 async function initFirebase(){
  if(!firebaseConfig.apiKey||!firebaseConfig.projectId||!firebaseConfig.authDomain){setStatus('端末内に保存 · Googleログイン未設定');return}
  try{
@@ -570,6 +761,7 @@ async function initFirebase(){
   authSDK.onAuthStateChanged(auth,async user=>{
    const generation=++epoch;
    if(account?.uid!==user?.uid){
+     if(account){clearFriend();$('compareDialog').close()}
      $('shareDialog').close();
      $('excludeDialog').close();
    }
