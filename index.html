@@ -114,7 +114,7 @@ dialog .close{float:right;margin:0 0 6px 8px}
     <span>合計時間<b id="timeTotal"></b></span>
   </div>
   <button id="share" type="button">進捗を共有</button>
-  <button id="compare" type="button">フレンド比較</button>
+  <button id="compare" type="button">比較</button>
 </div>
 <details class="time-info"><summary>視聴時間の計算方法</summary><p id="timeNote"></p></details>
 <div class="toolbar"><input id="search" type="search" placeholder="作品名で検索"><select id="filter" aria-label="視聴状態"><option value="all">視聴状態</option><option value="todo">未視聴だけ</option><option value="done">視聴済みだけ</option></select><select id="kind" aria-label="種類"><option value="">全種類</option></select><button id="excludeBtn">除外設定</button><button id="expand">すべて開く</button><button id="export">進捗を書き出す</button><button id="importBtn">読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div>
@@ -127,7 +127,7 @@ dialog .close{float:right;margin:0 0 6px 8px}
 </main>
 <dialog id="compareDialog" aria-labelledby="compareTitle">
   <button class="close" type="button">閉じる</button>
-  <h2 id="compareTitle">フレンド比較</h2>
+  <h2 id="compareTitle">比較</h2>
   <p id="inviteHint">Googleでログインすると、フレンドIDで申請できます。承認後はお互いの進捗がここに表示されます。</p>
   <section id="accountFriends" hidden>
     <div id="codeLine" hidden>自分のID <strong id="myCode"></strong> <button id="copyCode">コピー</button></div>
@@ -687,7 +687,7 @@ function startFriendSession(sdk,db,uid,userRef){
     $('roster').replaceChildren();
     $('myCode').textContent=$('rosterInfo').textContent=$('inviteCode').value='';
     $('inviteForm').hidden=$('codeLine').hidden=true;
-    $('compare').textContent='フレンド比較';
+    $('compare').textContent='比較';
   };
   const aliasKey=other=>'watchlist.friend.'+code+'.'+other;
   const displayName=other=>getLocal(aliasKey(other))||other;
@@ -695,7 +695,7 @@ function startFriendSession(sdk,db,uid,userRef){
     if(!active())return;
     const entries=[...pairs.values()];
     const incoming=entries.filter(d=>!d.accepted&&d.recipient===code).length;
-    $('compare').textContent='フレンド比較'+(incoming?'（申請 '+incoming+'）':'');
+    $('compare').textContent='比較'+(incoming?'（申請 '+incoming+'）':'');
     const selected=new Set(entries.filter(d=>d.accepted).map(d=>d.other));
     for(let i=friends.length-1;i>=0;i--){
       const f=friends[i];
