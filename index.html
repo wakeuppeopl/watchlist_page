@@ -15,10 +15,10 @@ html{overflow-anchor:none;scroll-behavior:auto}
 #expand{min-width:calc(6em + 30px)}#posterBtn{min-width:calc(7em + 30px)}@media(max-width:560px){#expand{min-width:92px}#posterBtn{min-width:98px}}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>公開順でたどる、マーベル作品の視聴チェックリスト。映画・ドラマ・アニメ・関連作品まで。</p></header>
-<div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>収録作品</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
+<div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>進捗対象</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
 <div class="toolbar"><input id="search" type="search" placeholder="作品名で検索"><select id="filter"><option value="all">すべて</option><option value="todo">未視聴だけ</option><option value="done">視聴済みだけ</option></select><button id="expand">すべて開く</button><button id="posterBtn" aria-pressed="false">ポスター OFF</button><button id="export">進捗を書き出す</button><button id="importBtn">読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div>
 <div id="list"></div>
-<div class="foot">未ログイン時はブラウザ内に保存します。Googleログイン後はアカウントごとにクラウド同期します。バックアップには「進捗を書き出す」を使ってください。<br>収録順・作品名は <a href="https://note.com/kae0926/n/nfd778d6040c8" target="_blank" rel="noopener" style="color:#ff9a9d">元の記事（2026年版）</a> に基づきます。公開予定作品は記事掲載時点の予定として収録しています。<br>非公式のファンサイトです。ポスターデータ: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>。This product uses the TMDB API but is not endorsed or certified by TMDB. <span id="posterStatus"></span></div>
+<div class="foot">未ログイン時はブラウザ内に保存します。Googleログイン後はアカウントごとにクラウド同期します。バックアップには「進捗を書き出す」を使ってください。<br>非公式のファンサイトです。ポスターデータ: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>。This product uses the TMDB API but is not endorsed or certified by TMDB. <span id="posterStatus"></span></div>
 </main><script>
 const groups=[
 {title:'PHASE 1',items:[{old:'0-0',x:['映画','インクレディブル・ハルク','2008/8/1公開']},{old:'0-1',x:['映画','アイアンマン','2008/9/27公開']},{old:'0-2',x:['映画','アイアンマン2','2010/6/11公開']},{old:'0-3',x:['映画','マイティ・ソー','2011/7/2公開']},{old:'0-4',x:['映画','キャプテン・アメリカ ザ・ファースト・アベンジャー','2011/10/14公開']},{old:'0-5',x:['映画','アベンジャーズ','2012/8/14公開']}]},
@@ -41,7 +41,7 @@ nested:[
 {title:'PHASE 5 後半',items:[{old:'10-0',x:['映画','サンダーボルツ*','2025/5/2公開']}]}
 ]},
 {title:'PHASE 6',items:[{old:'11-0',x:['ドラマ','アイアンハート','2025/6/25配信']},{old:'11-1',x:['映画','ファンタスティック4：ファースト・ステップ','2025/7/24公開']},{old:'11-2',x:['アニメ','アイズ・オブ・ワカンダ','2025/8/1配信']},{old:'11-3',x:['アニメ','マーベル・ゾンビーズ','2025/9/24配信']},{old:'11-4',x:['ドラマ','ワンダーマン','2026/1/28配信']},{old:'11-5',x:['ドラマ','デアデビル：ボーン・アゲイン シーズン2','2026/3/25']},{old:'11-6',x:['スペシャル','パニッシャー：ワン・ラスト・キル','2026/5/13配信']},{old:'11-7',x:['アニメ','X-Men ’97 シーズン2','2026/7/1配信']},{old:'11-8',x:['映画','スパイダーマン：ブランド・ニュー・デイ','2026/7/31公開']},{old:'11-9',x:['ドラマ','ヴィジョン・クエスト','2026/10/14配信']},{old:'11-10',x:['映画','アベンジャーズ／ドゥームズデイ','2026/12/18公開']}]},
-{title:'その他 · 公開予定作品',items:[{old:'12-0',x:['アニメ','スパイダーマン：フレンドリー・ネイバーフッド シーズン2','2026年秋']},{old:'12-1',x:['映画','アベンジャーズ：シークレット・ウォーズ','2027/12/17公開']},{old:'12-2',x:['映画','X-MEN 新作','2027年']},{old:'12-3',x:['映画','ミッドナイト・サンズ','2028年']},{old:'12-4',x:['映画','ゴーストライダー','2028年']},{old:'12-5',x:['映画','ブラックパンサー3','2028年']},{old:'12-6',x:['映画','エターナルズ フォーエバー','2029年']},{old:'12-7',x:['映画','アーマー・ウォーズ','公開日未定']},{old:'12-8',x:['ドラマ','ノヴァ','配信日未定']},{old:'12-9',x:['映画','シャン・チー2','公開日未定']},{old:'12-10',x:['ドラマ','デアデビル：ボーン・アゲイン シーズン3','配信日未定']},{old:'12-11',x:['アニメ','スパイダーマン：フレンドリー・ネイバーフッド シーズン3','配信日未定']},{old:'12-12',x:['ドラマ','ワンダーマン シーズン2','配信日未定']},{old:'12-13',x:['映画','ブレイド','公開日未定']},{old:'12-14',x:['映画','ドクター・ストレンジ3','公開日未定']}]}
+{title:'その他 · 公開予定作品',excludeFromProgress:true,items:[{old:'12-0',x:['アニメ','スパイダーマン：フレンドリー・ネイバーフッド シーズン2','2026年秋']},{old:'12-1',x:['映画','アベンジャーズ：シークレット・ウォーズ','2027/12/17公開']},{old:'12-2',x:['映画','X-MEN 新作','2027年']},{old:'12-3',x:['映画','ミッドナイト・サンズ','2028年']},{old:'12-4',x:['映画','ゴーストライダー','2028年']},{old:'12-5',x:['映画','ブラックパンサー3','2028年']},{old:'12-6',x:['映画','エターナルズ フォーエバー','2029年']},{old:'12-7',x:['映画','アーマー・ウォーズ','公開日未定']},{old:'12-8',x:['ドラマ','ノヴァ','配信日未定']},{old:'12-9',x:['映画','シャン・チー2','公開日未定']},{old:'12-10',x:['ドラマ','デアデビル：ボーン・アゲイン シーズン3','配信日未定']},{old:'12-11',x:['アニメ','スパイダーマン：フレンドリー・ネイバーフッド シーズン3','配信日未定']},{old:'12-12',x:['ドラマ','ワンダーマン シーズン2','配信日未定']},{old:'12-13',x:['映画','ブレイド','公開日未定']},{old:'12-14',x:['映画','ドクター・ストレンジ3','公開日未定']}]}
 ];
 
 // PHASE 5の鑑賞前作品を、対象作品の直下にぶら下がるツリーとして整理する。
@@ -87,7 +87,16 @@ function saveGuest(){if(!putLocal(KEY,JSON.stringify(state)))setStatus('端末�
 function updateProgress(patch){if(syncing)return;state={...state,...patch};if(account){if(saveCloud)saveCloud(patch)}else saveGuest();render()}
 function posterUI(){$('posterBtn').textContent='ポスター '+(posterMode?'ON':'OFF');$('posterBtn').setAttribute('aria-pressed',String(posterMode));$('posterStatus').textContent=Object.keys(posters).length?('画像登録 '+Object.keys(posters).length+' / '+all.length+' 件'):'ポスター画像はTMDB取得後に表示されます。'}
 function posterHTML(id){if(!posterMode)return '';const path=posters[id];return typeof path==='string'&&/^\/[a-zA-Z0-9_.-]+$/.test(path)?'<img class="poster" loading="lazy" decoding="async" alt="" src="https://image.tmdb.org/t/p/w92'+path+'">':'<span class="poster poster-placeholder" title="画像未登録">–</span>'}
-function renderStats(){let n=all.filter(x=>state[x.id]).length; $('doneCount').textContent=n;$('totalCount').textContent=all.length;$('percent').textContent=Math.round(n/all.length*100)+'%';$('bar').style.width=(n/all.length*100)+'%'}
+const progressItems=all.filter(item=>!groups.some(g=>g.excludeFromProgress && belongsTo(g,item.id)));
+function renderStats(){
+  const done=progressItems.filter(item=>state[item.id]).length;
+  const total=progressItems.length;
+  const percent=total ? done/total*100 : 0;
+  $('doneCount').textContent=done;
+  $('totalCount').textContent=total;
+  $('percent').textContent=Math.round(percent)+'%';
+  $('bar').style.width=percent+'%';
+}
 
 const openNodes=new Set();
 function isVisibleItem(it,q,f){return (!q||(it.x[1]+' '+it.x[0]+' '+(it.x[2]||'')).toLowerCase().includes(q))&&(f==='all'||(f==='done'?!!state[it.old]:!state[it.old]))}
@@ -122,7 +131,7 @@ function render(){
     const groupItems=all.filter(x=>belongsTo(g,x.id));
     const done=groupItems.filter(x=>state[x.id]).length;
     const phaseOpen=!closedPhases.has(gi);
-    out+=`<section class="section"><button type="button" class="section-head" aria-expanded="${phaseOpen}" data-phase="${gi}"><span><span class="phase-title">${esc(g.title)}</span><small>${done}/${groupItems.length} 視聴済み</small></span><span class="chev">${phaseOpen?'▼':'▶'}</span></button><div class="section-body" ${phaseOpen?'':'hidden'}>${body}</div></section>`;
+    out+=`<section class="section"><button type="button" class="section-head" aria-expanded="${phaseOpen}" data-phase="${gi}"><span><span class="phase-title">${esc(g.title)}</span><small>${done}/${groupItems.length} 視聴済み${g.excludeFromProgress?'（進捗対象外）':''}</small></span><span class="chev">${phaseOpen?'▼':'▶'}</span></button><div class="section-body" ${phaseOpen?'':'hidden'}>${body}</div></section>`;
   });
   $('list').innerHTML=out||'<div class="empty">該当する作品がありません。</div>';
   document.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('change',e=>updateProgress({[e.target.dataset.id]:e.target.checked})));
