@@ -84,9 +84,28 @@ dialog .close{float:right;margin:0 0 6px 8px}
 #comparisonList summary{cursor:pointer}
 #comparisonList .ep-diff{color:var(--muted);padding-left:12px;font-size:12px}
 #compareError{color:#ffb9bf}
+#liveBox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+#liveBox summary{cursor:pointer;font-weight:600}
+#liveURL{width:100%;color:inherit;background:#101521;padding:9px;border:1px solid #485269;border-radius:8px}
+#stopLive{color:#ffb9bf}
+#liveStatus,#friendStatus{margin:8px 0;font-size:13px;color:#94e7d2}
 .order-row{margin:12px 0;font-size:13px;color:var(--muted)}
 .order-row select{padding:7px 9px}.order-row small{flex:1;min-width:160px;font-size:12px}
 @media(max-width:560px){.time-row>button{flex:1}.time-grid{flex-basis:100%}}
+#compareDialog{width:min(820px,96vw)}
+#friendName{flex:0 1 140px;min-width:100px}
+#friendStatus>div{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+#friendStatus button{margin-left:auto;font-size:12px;padding:4px 8px;white-space:nowrap}
+.scores{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));overflow-wrap:anywhere}
+#comparisonList{overflow:auto;--names:160px}
+.compare-row{grid-template-columns:var(--names) repeat(var(--people),80px);width:max-content;min-width:100%;padding:0;gap:0}
+.compare-row>*{padding:8px 4px}
+.compare-row>:first-child{position:sticky;left:0;background:#171e2a;z-index:1}
+.compare-row span{color:#a3c2ff}
+.compare-row.heading{position:sticky;top:0;background:#202838;z-index:2}
+.compare-row.heading strong{background:#202838}
+#comparisonList .ep-diff{padding-left:0}
+@media(max-width:520px){#comparisonList{--names:118px}.compare-row{grid-template-columns:var(--names) repeat(var(--people),66px)}.friend-form input{font-size:14px}}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>日本公開・配信順をベースに、関連作品を本編の前にまとめた視聴リスト。</p></header>
 <div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>進捗対象</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
@@ -111,28 +130,43 @@ dialog .close{float:right;margin:0 0 6px 8px}
 <dialog id="compareDialog" aria-labelledby="compareTitle">
   <button class="close" type="button">閉じる</button>
   <h2 id="compareTitle">フレンド比較</h2>
-  <p>相手の「進捗を共有」で作ったリンクを貼り付けてください。相手の進捗は共有時点のものです。自分の記録は相手に送信されません。</p>
+  <details id="liveBox">
+    <summary>自分のリアルタイムリンク</summary>
+    <p>専用リンクを知っているログイン済みの人は、停止するまで最新の視聴状況を読めます。転送も可能です。名前・メール・除外中の視聴記録は含みません。通常の「進捗を共有」は共有時点のままです。</p>
+    <button id="startLive" disabled>リアルタイム共有を開始</button>
+    <div id="liveControls" hidden>
+      <input id="liveURL" readonly aria-label="自分のリアルタイムリンク">
+      <button id="copyLive">専用リンクをコピー</button>
+      <button id="stopLive">共有を停止</button>
+    </div>
+    <div id="liveStatus" role="status">Googleログインが必要です。</div>
+  </details>
+  <p>1人ずつリンクを追加できます。専用リンクはリアルタイム、通常リンクは共有時点の進捗です。呼び名とリンクはこの画面だけで使い、他の人には送りません。再読み込みで一覧は消えます。</p>
+  <button id="compareLogin" hidden>Googleでログイン</button>
   <form class="friend-form" id="friendForm">
+    <input id="friendName" type="text" aria-label="呼び名" maxlength="18" placeholder="呼び名（任意）" autocomplete="off">
     <input id="friendURL" type="url" aria-label="フレンドの共有リンク" placeholder="共有リンクを貼り付け" autocomplete="off" required>
-    <button type="submit">比較する</button>
+    <button type="submit">追加して比較</button>
   </form>
   <div id="compareError" role="alert"></div>
+  <div id="friendStatus" role="status"></div>
+
   <div id="comparison" hidden>
     <p id="commonSize"></p>
     <div class="scores" id="scores"></div>
     <div class="friend-controls">
       <select id="difference" aria-label="比較する作品">
         <option value="diff">進捗が違う作品</option>
-        <option value="both">2人とも視聴済み</option>
+        <option value="both">全員が視聴済み</option>
         <option value="mine">自分だけ完了</option>
-        <option value="theirs">相手だけ完了</option>
-        <option value="next">2人とも未着手</option>
+        <option value="theirs">自分以外に完了した人がいる</option>
+        <option value="next">全員が未着手</option>
         <option value="all">共通の全作品</option>
       </select>
       <span id="matchCount"></span>
-      <button id="forgetFriend">比較を解除</button>
+      <button id="forgetFriend">全員を解除</button>
     </div>
-    <div class="compare-row"><strong>作品・シーズン</strong><span>自分</span><span>相手</span></div>
+
     <div id="comparisonList"></div>
   </div>
 </dialog>
@@ -337,16 +371,18 @@ function readSnapshot(hash){
   }
   return result;
 }
-function snapshotURL(){
+function snapshotHash(data){
+  const hidden=exclusionsFor(data.excluded);
   const parts=[];
   for(const {id} of all){
-    if(excluded.has(id))continue;
-    if(state[id])parts.push(id);
-    else if(watched(id).length)parts.push([id,...watched(id)].join('.'));
+    if(hidden.has(id))continue;
+    if(data[id])parts.push(id);
+    else if(watched(id,data).length)parts.push([id,...watched(id,data)].join('.'));
   }
   const checks=parts.join(',')||'empty';
-  return location.href.split(/[?#]/)[0]+(excluded.size?'#view=2:'+checks+'~'+[...excluded].join(','):'#view=1:'+checks);
+  return hidden.size?'#view=2:'+checks+'~'+[...hidden].join(','):'#view=1:'+checks;
 }
+function snapshotURL(){return location.href.split(/[?#]/)[0]+snapshotHash(state)}
 const viewing=location.hash.startsWith('#view=');
 const snapshot=viewing?readSnapshot(location.hash):null;
 window.addEventListener('hashchange',()=>location.reload());
@@ -635,55 +671,195 @@ for(const dialog of document.querySelectorAll('dialog')){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
   };
 }
-let friend=null;
+const friends=[];
+let liveSession=null,friendNumber=0;
+const keyPattern=/^[a-f0-9]{48}$/;
+function refreshLiveControls(){
+  const key=liveSession?.key||'';
+  $('startLive').hidden=!!key;
+  $('startLive').disabled=!liveSession?.ready||syncing||liveSession?.busy;
+  $('stopLive').disabled=!!liveSession?.busy;
+  $('liveControls').hidden=!key;
+  $('liveURL').value=key?location.href.split(/[?#]/)[0]+'#live='+key:'';
+  $('compareLogin').hidden=!!account;
+  $('compareLogin').disabled=$('login').disabled;
+  $('liveStatus').textContent=liveSession?.status||(!account?'Googleログインが必要です。':'設定を確認中…');
+}
+function pauseReading(){
+  for(const f of friends)if(f.key){
+    f.stop?.(); f.stop=null; f.data=null;
+  }
+  $('comparison').hidden=true;
+}
+function watchFriend(){
+  if(!$('compareDialog').open)return;
+  for(const f of friends){
+    if(!f.key||f.stop)continue;
+    if(!liveSession){f.status='Googleログインが必要です';continue}
+    f.status='接続中…';
+    const {sdk,db}=liveSession;
+    const ref=sdk.doc(db,'liveViews',f.key);
+    const stop=sdk.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+      if(f.stop!==stop)return;
+      const payload=snap.data()?.payload;
+      f.data=!snap.metadata.fromCache&&typeof payload==='string'&&payload?readSnapshot(payload):null;
+      f.status=snap.metadata.fromCache?'接続を確認中…':f.data?'● リアルタイム':'停止済み、または無効なリンク';
+      renderComparison();
+    },()=>{
+      if(f.stop!==stop)return;
+      f.stop=null; f.data=null; f.status='接続失敗。設定を確認してください';
+      renderComparison();
+    });
+    f.stop=stop;
+  }
+  renderComparison();
+}
+function setupLive(sdk,db,uid,userRef){
+  const control=sdk.doc(db,'liveKeys',uid);
+  const view=key=>sdk.doc(db,'liveViews',key);
+  const session={sdk,db,key:'',ready:false,busy:false,status:'設定を確認中…'};
+  liveSession=session;
+  function status(text){
+    if(liveSession!==session)return;
+    session.status=text;
+    refreshLiveControls();
+  }
+  session.toggle=async enable=>{
+    if(session.busy||!session.ready||enable===!!session.key)return;
+    const key=enable?Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join(''):session.key;
+    session.busy=true;
+    status(enable?'発行中…':'停止中…');
+    try{
+      await sdk.runTransaction(db,async tx=>{
+        const current=await tx.get(control);
+        if(liveSession!==session||(current.data()?.key||'')!==(enable?'':key))throw Error('changed');
+        if(enable){
+          const user=await tx.get(userRef);
+          tx.set(control,{key});
+          tx.set(view(key),{payload:snapshotHash(clean(user.data()?.progress))});
+        }else{
+          tx.update(view(key),{payload:''});
+          tx.delete(control);
+        }
+      });
+      status(enable?'共有中です。専用リンクを相手に渡してください。':'共有を停止しました。以前のリンクは無効です。');
+    }catch{
+      status('変更を確認できませんでした。接続とFirestoreのルールを確認してください。');
+    }finally{session.busy=false;refreshLiveControls();if(enable&&session.key)session.publish()}
+  };
+  // 確定した進捗だけを公開。別端末との競合時もサーバーの最新値から作る。
+  session.publish=async()=>{
+    const key=session.key;
+    if(!key||session.busy||liveSession!==session)return;
+    try{
+      await sdk.runTransaction(db,async tx=>{
+        const user=await tx.get(userRef),current=await tx.get(view(key));
+        if(liveSession!==session||session.key!==key||!current.data()?.payload)return;
+        const payload=snapshotHash(clean(user.data()?.progress));
+        if(current.data().payload!==payload)tx.update(view(key),{payload});
+      });
+    }catch{
+      if(session.key===key)status('比較用データの更新に失敗しました。再接続後にページを再読み込みしてください。');
+    }
+  };
+  session.close=sdk.onSnapshot(control,{includeMetadataChanges:true},snap=>{
+    if(liveSession!==session||snap.metadata.hasPendingWrites)return;
+    if(snap.metadata.fromCache){session.ready=false;status('設定を確認中…');return}
+    session.ready=true;
+    session.key=snap.data()?.key||'';
+    $('liveBox').open=!!session.key;
+    status(session.key?'リアルタイム共有中':'現在は共有していません。');
+    session.publish();
+  },()=>{session.ready=false;status('専用リンクは利用できません。Firestoreのルールを確認してください。')});
+  refreshLiveControls();
+  watchFriend();
+}
+$('startLive').onclick=()=>liveSession?.toggle(true);
+$('stopLive').onclick=()=>{
+  if(confirm('このリンクでの共有を全員に対して停止しますか？ 再開時には新しいリンクが必要です。'))liveSession?.toggle(false);
+};
+$('copyLive').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('liveURL').value);$('liveStatus').textContent='専用リンクをコピーしました。'}
+  catch{$('liveURL').select();$('liveStatus').textContent='選択したリンクをコピーしてください。'}
+};
+$('compareLogin').onclick=()=>$('login').click();
+$('compareDialog').addEventListener('close',pauseReading);
 function compareLabel(id,data){
   const count=episodeNumbers(id).length;
   if(count)return watched(id,data).length+'/'+count+'話';
   return data[id]?'完了':'未視聴';
 }
 function renderComparison(){
-  $('comparison').hidden=!friend||syncing;
-  if(!friend)return;
-  $('compareError').textContent=syncing?'自分の進捗を読み込み中…':'';
-  if(syncing)return;
-  const skip=exclusionsFor(friend.excluded);
-  const common=mainWorks.filter(it=>!excluded.has(it.old)&&!skip.has(it.old));
-  $('commonSize').textContent='共通の対象 '+common.length+'件（公開予定とどちらかが除外した作品を除く）';
-  function score(label,data){
+  $('friendStatus').innerHTML=friends.map((f,i)=>`<div><strong>${esc(f.name)}</strong> ${f.status}<button data-remove="${i}" aria-label="${esc(f.name)}を比較から外す">外す</button></div>`).join('');
+  const active=friends.filter(f=>f.data);
+  $('comparison').hidden=!active.length||syncing;
+  if(!active.length||syncing)return;
+  const people=[{name:'自分',data:state},...active];
+  const skip=new Set(people.flatMap(f=>[...exclusionsFor(f.data.excluded)]));
+  const common=mainWorks.filter(it=>!skip.has(it.old));
+  $('commonSize').textContent='共通の対象 '+common.length+'件（表示中の'+people.length+'人で比較・公開予定と誰かが除外した作品を除く）';
+  $('scores').innerHTML=people.map(({name,data})=>{
     const n=common.filter(it=>data[it.old]).length;
     const rate=common.length?Math.round(100*n/common.length)+'%':'—';
-    return `<div>${label}<b>${rate}</b>${n} / ${common.length} 視聴済み</div>`;
-  }
-  $('scores').innerHTML=score('自分',state)+score('フレンド',friend);
+    return `<div>${esc(name)}<b>${rate}</b>${n} / ${common.length} 視聴済み</div>`;
+  }).join('');
+  const list=$('comparisonList');
+  const opened=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.workId));
+  const scroll=[list.scrollLeft,list.scrollTop];
+  list.style.setProperty('--people',people.length);
+  const columns=fn=>people.map(f=>'<span>'+esc(fn(f))+'</span>').join('');
   const rows=[];
   for(const it of common){
-    const id=it.old,a=!!state[id],b=!!friend[id];
-    const mine=watched(id,state),theirs=watched(id,friend);
-    const episodes=episodeNumbers(id);
-    const different=a!==b||episodes.some(n=>mine.includes(n)!==theirs.includes(n));
-    const modes={all:true,both:a&&b,mine:a&&!b,theirs:b&&!a,diff:different,next:!a&&!b&&!mine.length&&!theirs.length};
+    const id=it.old,episodes=episodeNumbers(id);
+    const complete=people.map(f=>!!f.data[id]);
+    const seen=people.map(f=>watched(id,f.data));
+    const modes={
+      all:true,both:complete.every(Boolean),
+      mine:complete[0]&&!complete.slice(1).some(Boolean),
+      theirs:!complete[0]&&complete.slice(1).some(Boolean),
+      diff:complete.some(x=>x!==complete[0])||seen.some(ns=>ns.join()!==seen[0].join()),
+      next:!complete.some(Boolean)&&!seen.some(ns=>ns.length)
+    };
     if(!modes[$('difference').value])continue;
-    const cells=`<div>${episodes.length?'▸ ':''}${esc(displayTitle(it))}</div><span>${compareLabel(id,state)}</span><span>${compareLabel(id,friend)}</span>`;
+    const cells='<div>'+(episodes.length?'▸ ':'')+esc(displayTitle(it))+'</div>'+columns(f=>compareLabel(id,f.data));
     if(!episodes.length){rows.push('<div class="compare-row">'+cells+'</div>');continue}
-    const episodeRows=episodes.map(n=>`<div class="compare-row ep-diff"><div>第${n}話 ${esc(catalog[id].episodes[n])}</div><span>${mine.includes(n)?'済':'—'}</span><span>${theirs.includes(n)?'済':'—'}</span></div>`).join('');
-    rows.push('<details><summary class="compare-row">'+cells+'</summary>'+episodeRows+'</details>');
+    const episodeRows=episodes.map(n=>'<div class="compare-row ep-diff"><div>第'+n+'話 '+esc(catalog[id].episodes[n])+'</div>'+columns(f=>watched(id,f.data).includes(n)?'済':'—')+'</div>').join('');
+    rows.push(`<details data-work-id="${id}" ${opened.has(id)?'open':''}><summary class="compare-row">${cells}</summary>${episodeRows}</details>`);
   }
   $('matchCount').textContent=rows.length+'件';
-  $('comparisonList').innerHTML=rows.join('')||'<p>該当する作品はありません。</p>';
+  list.innerHTML='<div class="compare-row heading"><strong>作品・シーズン</strong>'+columns(f=>f.name)+'</div>'+(rows.join('')||'<p>該当する作品はありません。</p>');
+  list.scrollTo(...scroll);
 }
 function clearFriend(){
-  friend=null;
+  pauseReading();
+  friends.length=0;
+  friendNumber=0;
   $('friendURL').value='';
-  $('comparison').hidden=true;
+  $('friendName').value='';
   $('comparisonList').replaceChildren();
+  $('scores').replaceChildren();
   $('compareError').textContent='';
-}
-function compareSnapshot(hash){
-  friend=readSnapshot(hash);
-  $('difference').value='diff';
   renderComparison();
-  if(!friend)$('compareError').textContent='このサイトの「進捗を共有」で作ったリンクを入力してください。';
-  else $('friendURL').value='';
+}
+$('friendStatus').onclick=e=>{
+  const button=e.target.closest('[data-remove]');
+  if(!button)return;
+  const [f]=friends.splice(Number(button.dataset.remove),1);
+  f.stop?.();f.stop=null;
+  renderComparison();
+};
+function compareSnapshot(hash){
+  const key=hash.startsWith('#live=')&&keyPattern.test(hash.slice(6))?hash.slice(6):'';
+  const data=key?null:readSnapshot(hash);
+  if(!key&&!data){$('compareError').textContent='このサイトの専用リンクか共有リンクを入力してください。';return}
+  if(key&&friends.some(f=>f.key===key)){$('compareError').textContent='追加済みの専用リンクです。';return}
+  const name=$('friendName').value.trim()||'フレンド '+(++friendNumber);
+  friends.push({name,key,data,status:key?'接続中…':'固定・共有時点',stop:null});
+  $('friendURL').value='';
+  $('friendName').value='';
+  $('compareError').textContent='';
+  $('difference').value='diff';
+  watchFriend();
 }
 $('friendForm').onsubmit=e=>{
   e.preventDefault();
@@ -697,12 +873,15 @@ $('friendForm').onsubmit=e=>{
 };
 $('difference').onchange=renderComparison;
 $('forgetFriend').onclick=clearFriend;
+
 $('compare').onclick=()=>{
   if(viewing){
     location.assign(location.pathname+'#compare='+location.hash.slice(6));
     return;
   }
   $('compareDialog').showModal();
+  refreshLiveControls();
+  watchFriend();
   renderComparison();
 };
 $('bigPoster').onload=()=>{$('imageStatus').textContent=''};
@@ -742,10 +921,11 @@ if(viewing){
   if(!snapshot)for(const selector of ['.stats','.progress','.time-row','.time-info','.toolbar','.order-row','#list'])document.querySelector(selector).hidden=true;
 }
 render();
-if(location.hash.startsWith('#compare=')){
-  const incoming='#view='+location.hash.slice(9);
+if(location.hash.startsWith('#compare=')||location.hash.startsWith('#live=')){
+  const incoming=location.hash.startsWith('#live=')?location.hash:'#view='+location.hash.slice(9);
   history.replaceState(null,'',location.pathname+location.search);
   $('compareDialog').showModal();
+  refreshLiveControls();
   compareSnapshot(incoming);
 }
 async function initFirebase(){
@@ -760,6 +940,9 @@ async function initFirebase(){
   $('logout').onclick=async()=>{if(pending||syncing)return;try{await authSDK.signOut(auth)}catch(e){setStatus('ログアウトできませんでした');actions()}};
   authSDK.onAuthStateChanged(auth,async user=>{
    const generation=++epoch;
+   liveSession?.close();
+   liveSession=null;
+   pauseReading();
    if(account?.uid!==user?.uid){
      if(account){clearFriend();$('compareDialog').close()}
      $('shareDialog').close();
@@ -767,6 +950,7 @@ async function initFirebase(){
    }
    if(unsubscribe){unsubscribe();unsubscribe=null}
    saveCloud=null;pending=0;account=user;syncing=!!user;state=user?{}:guest();actions();render();
+   refreshLiveControls();
    if(!user){setStatus('端末内に保存');return}
    setStatus('クラウドから読み込み中…');
    const ref=dbSDK.doc(db,'users',user.uid);
@@ -784,12 +968,14 @@ async function initFirebase(){
      if(generation!==epoch)return;
      if(JSON.stringify(guest())===JSON.stringify(local))putLocal(KEY,'{}');
     }
+    setupLive(dbSDK,db,user.uid,ref);
     // Listen for server changes; do not persist signed-in data into the guest account.
     unsubscribe=dbSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
      if(generation!==epoch)return;
      state=clean(snap.data()?.progress);syncing=false;
      setStatus((user.displayName||'Googleアカウント')+' · '+(snap.metadata.hasPendingWrites?'同期中…':snap.metadata.fromCache?'オフライン（キャッシュ）':'クラウド同期済み'));
-     actions();render();
+     actions();render();refreshLiveControls();
+     if(!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache)liveSession?.publish();
     },e=>{if(generation!==epoch)return;syncing=true;setStatus('同期エラー: '+(e.code||'通信エラー')+'。再読み込みしてください。');$('logout').disabled=false;render()});
     saveCloud=async patch=>{
      pending++;setStatus('クラウドに保存中…');actions();
