@@ -13,6 +13,8 @@ html{overflow-anchor:none;scroll-behavior:auto}
 .foot a{color:#ff9a9d}.section-head{width:100%;text-align:left;color:inherit}
 @media(max-width:560px){.tree-content{margin-left:8px;padding-left:7px}.toolbar{gap:6px;padding:8px} .toolbar button{font-size:12px;padding:7px 9px}}
 #expand{min-width:calc(6em + 30px)}#posterBtn{min-width:calc(7em + 30px)}@media(max-width:560px){#expand{min-width:92px}#posterBtn{min-width:98px}}
+.tree-count{margin-left:auto;white-space:nowrap;flex:none;color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.tree-toggle{gap:5px;padding-inline:7px}.tree-count{font-size:11px}}
 .item-title{cursor:pointer}
 .item-title::after{content:"";position:absolute;inset:0}
 .item input,.detail-link,.meta button{position:relative;z-index:1}
@@ -176,10 +178,11 @@ function checkRow(it){
   </div>
     ${numbers.length?`<div class="episodes" id="episodes-${id}" ${opened?'':'hidden'}>${rows}</div>`:''}`;
 }
-function disclosure(key,title,content,level=1){
+function disclosure(key,title,content,items,level=1){
   if(!content)return '';
   const opened=openNodes.has(key);
-  return `<div class="tree-node level-${level}"><button type="button" class="tree-toggle" data-node="${esc(key)}" aria-expanded="${opened}"><span class="tree-arrow">${opened?'▼':'▶'}</span><span>${esc(title)}</span></button><div class="tree-content" ${opened?'':'hidden'}>${content}</div></div>`;
+  const done=items.filter(it=>state[it.old]).length;
+  return `<div class="tree-node level-${level}"><button type="button" class="tree-toggle" data-node="${esc(key)}" aria-expanded="${opened}"><span class="tree-arrow">${opened?'▼':'▶'}</span><span>${esc(title)}</span><span class="tree-count">${done}/${items.length} 視聴済み</span></button><div class="tree-content" ${opened?'':'hidden'}>${content}</div></div>`;
 }
 function render(){
   const q=$('search').value.trim().toLowerCase(),f=$('filter').value;
@@ -196,9 +199,9 @@ function render(){
           if(!rows)return;
           // Daredevil has only one prerequisite series group, so show its items directly.
           if(it.old==='8-4')prereqContent+=rows;
-          else prereqContent+=disclosure(`series-${it.old}-${si}`,gr.title,rows,2);
+          else prereqContent+=disclosure(`series-${it.old}-${si}`,gr.title,rows,gr.items,2);
         });
-        if(prereqContent)body+=disclosure(`prereq-${it.old}`,prereqTitle,prereqContent,1);
+        if(prereqContent)body+=disclosure(`prereq-${it.old}`,prereqTitle,prereqContent,childGroups.flatMap(gr=>gr.items));
       }
       if(isVisibleItem(it,q,f))body+=`<div class="anchored-item">${checkRow(it)}</div>`;
     });
