@@ -56,6 +56,9 @@ dialog .close{float:right;margin:0 0 6px 8px}
 #excludeDialog{width:min(520px,94vw)}
 #excludeDialog fieldset{border:1px solid var(--line);padding:8px;border-radius:10px;margin:10px 0}
 #excludeDialog legend{font-weight:600;font-size:14px}
+#excludePrereqs>label{font-weight:600}
+#excludePrereqs>div{margin-left:15px;padding-left:6px;border-left:2px solid var(--line)}
+#excludePrereqs>div label{color:var(--muted)}
 #excludeDialog label{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;padding:7px 4px;overflow-wrap:anywhere}
 #excludeDialog input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#ec616c}
 #excludeTypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -173,6 +176,10 @@ dialog .close{float:right;margin:0 0 6px 8px}
   <button class="close" type="button">閉じる</button><h2 id="excludeTitle">除外設定</h2>
   <p>選んだ作品は一覧・進捗・視聴時間から外れます。視聴記録は残り、除外を解除すると戻ります。</p>
   <fieldset><legend>種類ごとに除外</legend><div id="excludeTypes"></div></fieldset>
+  <fieldset><legend>鑑賞前の関連作品を除外</legend>
+    <small>対象の本編は残ります。シリーズ単位でも選べます。</small>
+    <div id="excludePrereqs"></div>
+  </fieldset>
   <fieldset id="individual"><legend>作品ごとに除外</legend>
     <input type="search" id="excludeSearch" placeholder="作品名を検索" aria-label="除外する作品を検索">
     <div id="excludeWorks"></div>
@@ -310,10 +317,22 @@ if(Object.hasOwn(orders,storedOrder))$('order').value=storedOrder;
 const currentGroups=()=>orders[$('order').value];
 const allowedIds=new Set(all.map(x=>x.id));
 const types=['映画','ドラマ','アニメ','短編シリーズ','SP映画','SP短編'];
-const exclusionKeys=new Set([...allowedIds,...types]);
+// 表示順によらず同じ関連作品を除外する。個別除外とは別のキーで保存する。
+const prereqForWork=new Map();
+const prereqSections=groups.flatMap(group=>Object.entries(group.prereqById||{}).map(([id,children])=>{
+  const title=group.items.find(item=>item.old===id).x[1]+'鑑賞前';
+  const series=children.map(({title,items})=>{
+    const key='series:'+id+':'+items[0].old;
+    for(const item of items)prereqForWork.set(item.old,key);
+    return {key,title,count:items.length};
+  });
+  return {id,title,series};
+}));
+const allSeries=prereqSections.flatMap(section=>section.series);
+const exclusionKeys=new Set([...allowedIds,...types,...allSeries.map(series=>series.key)]);
 function exclusionsFor(keys){
   const selected=new Set(keys);
-  return new Set(all.filter(x=>selected.has(x.type)||selected.has(x.id)).map(x=>x.id));
+  return new Set(all.filter(x=>selected.has(x.type)||selected.has(x.id)||selected.has(prereqForWork.get(x.id))).map(x=>x.id));
 }
 const episodeNumbers=id=>Object.keys(catalog[id]?.episodes||{}).map(Number);
 const watched=(id,data=state)=>data[id]?episodeNumbers(id):(data['ep-'+id]||[]);
@@ -610,13 +629,48 @@ $('kind').add(new Option('短編すべて','短編全部'));
 for(const type of types)$('kind').add(new Option(type,type));
 $('kind').onchange=showResults;
 let draft=new Set();
+function renderPrereqChoices(){
+  const root=$('excludePrereqs');
+  root.replaceChildren();
+  const refresh=[];
+  function addRow(container,title,series,id){
+    const label=document.createElement('label');
+    const box=document.createElement('input');
+    box.type='checkbox';
+    box.value=id;
+    refresh.push(()=>{
+      const checked=series.filter(s=>draft.has(s.key)).length;
+      box.checked=checked===series.length;
+      box.indeterminate=checked>0&&!box.checked;
+    });
+    box.onchange=()=>{
+      for(const s of series){
+        if(box.checked)draft.add(s.key);
+        else draft.delete(s.key);
+      }
+      refresh.forEach(update=>update());
+      renderChoices();
+    };
+    label.append(box,title+' ('+series.reduce((n,s)=>n+s.count,0)+')');
+    container.append(label);
+  }
+  addRow(root,'鑑賞前すべて',allSeries,'all-prereqs');
+  for(const {title,series,id} of prereqSections){
+    addRow(root,title,series,id);
+    if(series.length===1)continue;
+    const children=document.createElement('div');
+    for(const s of series)addRow(children,s.title,[s],s.key);
+    root.append(children);
+  }
+  refresh.forEach(update=>update());
+}
 function renderChoices(){
   const q=$('excludeSearch').value.trim().toLowerCase();
   const list=all.map(x=>{
     const name=displayTitle({old:x.id,x:[x.type,x.name]});
     if(q&&![name,x.name,x.type].join(' ').toLowerCase().includes(q))return '';
-    const byType=draft.has(x.type);
-    return `<label><input type="checkbox" value="${x.id}" ${byType||draft.has(x.id)?'checked':''} ${byType?'disabled':''}>${esc(name)}${byType?'（種類で除外）':''}</label>`;
+    const reason=draft.has(x.type)?'種類':draft.has(prereqForWork.get(x.id))?'鑑賞前':'';
+    return `<label><input type="checkbox" value="${x.id}" ${reason||draft.has(x.id)?'checked':''} ${reason?'disabled':''}>${esc(name)}${reason?'（'+reason+'で除外）':''}</label>`;
   }).join('');
   $('excludeWorks').innerHTML=list||'<p>該当する作品がありません。</p>';
   $('excludeWorks').scrollTop=0;
@@ -627,6 +681,7 @@ function updateSummary(){
   $('excludeSummary').textContent=removed.size+'件を除外 ・ 進捗対象 '+baseItems.filter(x=>!removed.has(x.id)).length+'件';
 }
 function showDraft(){
+  renderPrereqChoices();
   $('excludeTypes').innerHTML=types.map(t=>`<label><input type="checkbox" value="${t}" ${draft.has(t)?'checked':''}>${t} (${all.filter(x=>x.type===t).length})</label>`).join('');
   $('excludeSearch').value='';
   renderChoices();
@@ -638,7 +693,7 @@ $('excludeBtn').onclick=()=>{
 };
 $('excludeSearch').oninput=renderChoices;
 $('excludeDialog').onchange=e=>{
-  if(e.target.type!=='checkbox')return;
+  if(e.target.type!=='checkbox'||!e.target.closest('#excludeTypes,#excludeWorks'))return;
   if(e.target.checked)draft.add(e.target.value);else draft.delete(e.target.value);
   if(e.target.closest('#excludeTypes'))renderChoices();else updateSummary();
 };
