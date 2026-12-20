@@ -13,12 +13,20 @@ html{overflow-anchor:none;scroll-behavior:auto}
 .foot a{color:#ff9a9d}.section-head{width:100%;text-align:left;color:inherit}
 @media(max-width:560px){.tree-content{margin-left:8px;padding-left:7px}.toolbar{gap:6px;padding:8px} .toolbar button{font-size:12px;padding:7px 9px}}
 #expand{min-width:calc(6em + 30px)}#posterBtn{min-width:calc(7em + 30px)}@media(max-width:560px){#expand{min-width:92px}#posterBtn{min-width:98px}}
+.work-actions{display:flex;gap:8px;align-items:center;margin:0 4px 8px 35px;flex-wrap:wrap}
+.work-actions a,.work-actions button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid #414d64;border-radius:8px;background:#202838;color:#dae4f7;text-decoration:none}
+.work-actions a{margin-left:auto}.work-actions a:hover,.work-actions button:hover{border-color:#ff868d}
+.episodes{margin:0 4px 10px 22px;padding:4px 10px;border-left:2px solid #54627c;background:#101723;border-radius:0 8px 8px 0}
+.episode{display:flex;align-items:center;gap:9px;font-size:13px;min-height:42px;cursor:pointer;overflow-wrap:anywhere;padding:6px 0}
+.episode+.episode{border-top:1px solid #283347}
+.episode input{flex:none;width:17px;height:17px;accent-color:var(--green)}
+.episode span{flex:none;color:#9aaac6}.episode:has(:checked){color:var(--muted)}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>公開順でたどる、マーベル作品の視聴チェックリスト。映画・ドラマ・アニメ・関連作品まで。</p></header>
 <div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>進捗対象</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
 <div class="toolbar"><input id="search" type="search" placeholder="作品名で検索"><select id="filter"><option value="all">すべて</option><option value="todo">未視聴だけ</option><option value="done">視聴済みだけ</option></select><button id="expand">すべて開く</button><button id="posterBtn" aria-pressed="false">ポスター OFF</button><button id="export">進捗を書き出す</button><button id="importBtn">読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div>
 <div id="list"></div>
-<div class="foot">未ログイン時はブラウザ内に保存します。Googleログイン後はアカウントごとにクラウド同期します。バックアップには「進捗を書き出す」を使ってください。<br>非公式のファンサイトです。ポスターデータ: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>。This product uses the TMDB API but is not endorsed or certified by TMDB. <span id="posterStatus"></span></div>
+<div class="foot">未ログイン時はブラウザ内に保存します。Googleログイン後はアカウントごとにクラウド同期します。バックアップには「進捗を書き出す」を使ってください。<br>非公式のファンサイトです。<br><strong>クレジット</strong>　ポスターデータ提供　<a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="https://files.readme.io/29c6fee-blue_short.svg" alt="TMDB" width="105" style="vertical-align:middle" loading="lazy"></a><br>This product uses the TMDB API but is not endorsed or certified by TMDB. <span id="posterStatus"></span></div>
 </main><script>
 const groups=[
 {title:'PHASE 1',items:[{old:'0-0',x:['映画','インクレディブル・ハルク','2008/8/1公開']},{old:'0-1',x:['映画','アイアンマン','2008/9/27公開']},{old:'0-2',x:['映画','アイアンマン2','2010/6/11公開']},{old:'0-3',x:['映画','マイティ・ソー','2011/7/2公開']},{old:'0-4',x:['映画','キャプテン・アメリカ ザ・ファースト・アベンジャー','2011/10/14公開']},{old:'0-5',x:['映画','アベンジャーズ','2012/8/14公開']}]},
@@ -59,6 +67,7 @@ if(phase5){
   phase5.nested=[];
   phase5.prereqById=prereqById;
 }
+const catalog=/* CATALOG_START */ {"0-0":{"type":"movie","id":1724,"title":"インクレディブル・ハルク"},"0-1":{"type":"movie","id":1726,"title":"アイアンマン"},"0-2":{"type":"movie","id":10138,"title":"アイアンマン2"},"0-3":{"type":"movie","id":10195,"title":"マイティ・ソー"},"0-4":{"type":"movie","id":1771,"title":"キャプテン・アメリカ／ザ・ファースト・アベンジャー"},"0-5":{"type":"movie","id":24428,"title":"アベンジャーズ"},"1-0":{"type":"movie","id":68721,"title":"アイアンマン3"},"1-1":{"type":"movie","id":76338,"title":"マイティ・ソー／ダーク・ワールド"},"1-2":{"type":"movie","id":100402,"title":"キャプテン・アメリカ／ウィンター・ソルジャー"},"1-3":{"type":"movie","id":118340,"title":"ガーディアンズ・オブ・ギャラクシー"},"1-4":{"type":"movie","id":99861,"title":"アベンジャーズ／エイジ・オブ・ウルトロン"},"1-5":{"type":"movie","id":102899,"title":"アントマン"},"2-0":{"type":"movie","id":271110,"title":"シビル・ウォー／キャプテン・アメリカ"},"2-1":{"type":"movie","id":284052,"title":"ドクター・ストレンジ"},"2-2":{"type":"movie","id":283995,"title":"ガーディアンズ・オブ・ギャラクシー：リミックス"},"2-3":{"type":"movie","id":315635,"title":"スパイダーマン：ホームカミング"},"2-4":{"type":"movie","id":284053,"title":"マイティ・ソー バトルロイヤル"},"2-5":{"type":"movie","id":284054,"title":"ブラックパンサー"},"2-6":{"type":"movie","id":299536,"title":"アベンジャーズ／インフィニティ・ウォー"},"2-7":{"type":"movie","id":363088,"title":"アントマン&ワスプ"},"2-8":{"type":"movie","id":299537,"title":"キャプテン・マーベル"},"2-9":{"type":"movie","id":299534,"title":"アベンジャーズ／エンドゲーム"},"2-10":{"type":"movie","id":429617,"title":"スパイダーマン：ファー・フロム・ホーム"},"3-0":{"type":"tv","id":85271,"title":"ワンダヴィジョン","season":1,"episodes":{"1":"公開収録でお送りします","2":"チャンネルはそのまま","3":"カラー放送","4":"番組を中断します","5":"問題エピソード","6":"ハロウィーンの不気味な夜に","7":"第４の壁を破って","8":"前回までは","9":"シリーズ最終回"}},"3-1":{"type":"tv","id":88396,"title":"ファルコン&ウィンター・ソルジャー","season":1,"episodes":{"1":"新たなる世界秩序","2":"星条旗を背負う者","3":"パワー・ブローカー","4":"世界注視の中で","5":"真実","6":"世界はひとつ、人はひとつ"}},"3-2":{"type":"tv","id":84958,"title":"ロキ","season":1,"episodes":{"1":"大いなる目的","2":"変異体","3":"ラメンティス","4":"分岐イベント","5":"未知への旅","6":"とわに時を いつでも"}},"3-3":{"type":"movie","id":497698,"title":"ブラック・ウィドウ"},"3-4":{"type":"tv","id":91363,"title":"ホワット・イフ…？","season":1,"episodes":{"1":"もしも…キャプテン・カーターがファースト・アベンジャーだったら？","2":"もしも…ティ・チャラがスター・ロードになったら？","3":"もしも…世界が最強のヒーローたちを失ったら？","4":"もしも…ドクター・ストレンジが手の代わりに恋人を失ったら？","5":"もしも…ゾンビが出たら？","6":"もしも…キルモンガーがトニー・スタークを救ったら？","7":"もしも…ソーがひとりっ子だったら？","8":"もしも…ウルトロンが勝ったら？","9":"もしも…ウォッチャーが誓いを破ったら？"}},"3-5":{"type":"movie","id":566525,"title":"シャン・チー／テン・リングスの伝説"},"3-6":{"type":"movie","id":524434,"title":"エターナルズ"},"3-7":{"type":"tv","id":88329,"title":"ホークアイ","season":1,"episodes":{"1":"憧れのヒーローには会うもんじゃない","2":"かくれんぼ","3":"エコー","4":"私たち相棒でしょ？","5":"ローニン","6":"クリスマスがやってきた？"}},"3-8":{"type":"movie","id":634649,"title":"スパイダーマン：ノー・ウェイ・ホーム"},"3-9":{"type":"tv","id":92749,"title":"ムーンナイト","season":1,"episodes":{"1":"もうひとりの自分","2":"スーツ召喚","3":"エネアドの決断","4":"アメミットの墓","5":"蘇る過去","6":"再生"}},"3-10":{"type":"movie","id":453395,"title":"ドクター・ストレンジ\u002fマルチバース・オブ・マッドネス"},"3-11":{"type":"tv","id":92782,"title":"ミズ・マーベル","season":1,"episodes":{"1":"ジェネレーション・ホワイ","2":"恋の始まり","3":"宿命","4":"レッド・ダガーズ","5":"時を超えた絆","6":"ノーノーマル"}},"3-12":{"type":"movie","id":616037,"title":"ソー：ラブ＆サンダー"},"3-13":{"type":"tv","id":232125,"title":"アイ・アム・グルート","season":1,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話"}},"3-14":{"type":"tv","id":92783,"title":"シー・ハルク：ザ・アトーニー","season":1,"episodes":{"1":"普通レベルの怒り","2":"超人の訴訟","3":"エミル・ブロンスキーの仮釈放","4":"本物のマジックとは？","5":"ノリノリ、緑、デニムの着こなしバッチリ","6":"ただのジェン","7":"リトリート","8":"ケロケロ　ジャンプ","9":"主人公は誰？"}},"3-15":{"type":"movie","id":894205,"title":"マーベル・スタジオ スペシャル・プレゼンテーション：ウェアウルフ・バイ・ナイト"},"3-16":{"type":"movie","id":505642,"title":"ブラックパンサー／ワカンダ・フォーエバー"},"3-17":{"type":"movie","id":774752,"title":"ガーディアンズ・オブ・ギャラ クシー ホリデー・スペシャル"},"4-0":{"type":"movie","id":640146,"title":"アントマン＆ワスプ：クアントマニア"},"4-1":{"type":"movie","id":447365,"title":"ガーディアンズ・オブ・ギャラクシー：VOLUME 3"},"4-2":{"type":"tv","id":114472,"title":"シークレット・インべージョン","season":1,"episodes":{"1":"復活","2":"約束","3":"裏切り","4":"愛された者","5":"収穫","6":"故郷"}},"4-3":{"type":"tv","id":232125,"title":"アイ・アム・グルート","season":2,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話"}},"4-4":{"type":"tv","id":84958,"title":"ロキ","season":2,"episodes":{"1":"ウロボロス","2":"ブレイキング・ブラッド","3":"1893","4":"ＴＶＡの心臓","5":"サイエンス\u002fフィクション","6":"大いなる目的"}},"4-5":{"type":"movie","id":609681,"title":"マーベルズ"},"4-6":{"type":"tv","id":91363,"title":"ホワット・イフ…？","season":2,"episodes":{"1":"もしも…ネビュラがノバ軍に入ったら？","2":"もしも…ピーター・クイルが地球最強のヒーローたちを襲ったら？","3":"もしも…ハッピー・ホーガンがクリスマスを救ったら？","4":"もしも…アイアンマンがグランドマスターと出くわしたら？","5":"もしも…キャプテン・カーターがヒドラ・ストンパーと戦ったら？","6":"もしも…カホーリが世界を造り直したら？","7":"もしも…ヘラがテン・リングスを見つけたら？","8":"もしも…アベンジャーズが1602年に結成されたら？","9":"もしも…ストレンジ・スプリームが介入したら？"}},"4-7":{"type":"tv","id":122226,"title":"エコー","season":1,"episodes":{"1":"チャファ","2":"ロワク","3":"トゥクロ","4":"タロア","5":"マヤ"}},"4-8":{"type":"movie","id":533535,"title":"デッドプール＆ウルヴァリン"},"5-0":{"type":"movie","id":36657,"title":"X-MEN"},"5-1":{"type":"movie","id":36658,"title":"X-MEN2"},"5-2":{"type":"movie","id":36668,"title":"X-MEN：ファイナル ディシジョン"},"5-3":{"type":"movie","id":2080,"title":"ウルヴァリン：X-MEN ZERO"},"5-4":{"type":"movie","id":49538,"title":"X-MEN：ファースト・ジェネレーション"},"5-5":{"type":"movie","id":76170,"title":"ウルヴァリン：SAMURAI"},"5-6":{"type":"movie","id":127585,"title":"X-MEN：フューチャー＆パスト"},"5-7":{"type":"movie","id":246655,"title":"X-MEN：アポカリプス"},"5-8":{"type":"movie","id":263115,"title":"LOGAN／ローガン"},"5-9":{"type":"movie","id":320288,"title":"X-MEN：ダーク・フェニックス"},"6-0":{"type":"movie","id":293660,"title":"デッドプール"},"6-1":{"type":"movie","id":383498,"title":"デッドプール2"},"7-0":{"type":"movie","id":36647,"title":"ブレイド"},"7-1":{"type":"movie","id":36586,"title":"ブレイド2"},"7-2":{"type":"movie","id":36648,"title":"ブレイド3"},"7-3":{"type":"tv","id":4619,"title":"Blade: The Series","season":1,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話","9":"第9話","10":"第10話","11":"第11話","12":"第12話"}},"7-4":{"type":"movie","id":9947,"title":"エレクトラ"},"7-5":{"type":"movie","id":9738,"title":"ファンタスティック・フォー ［超能力ユニット］"},"7-6":{"type":"movie","id":1979,"title":"ファンタスティック・フォー：銀河の危機"},"7-7":{"type":"movie","id":166424,"title":"ファンタスティック・フォー"},"8-0":{"type":"tv","id":138501,"title":"アガサ・オール・アロング","season":1,"episodes":{"1":"道を探せよ","2":"いざ開かん　隠されし扉","3":"試練が待ち受ける長き旅路","4":"届けこの歌　遙かなるあなたに","5":"大地の力　目覚めさせよ","6":"使い魔たずさえ","7":"死と手をつなぎ","8":"続け友よ　栄光の地へと","9":"乙女　母　老婆"}},"8-1":{"type":"tv","id":91363,"title":"ホワット・イフ…？","season":3,"episodes":{"1":"もしも...ハルクがメカ・アベンジャーズと戦ったら？","2":"もしも...アガサがハリウッドに行ったら？","3":"もしも...レッド・ガーディアンがウィンター・ソルジャーを止めたら？","4":"もしも...ハワード・ザ・ダックが結婚したら？","5":"もしも...“出現”が地球を破壊したら？","6":"もしも...1872年なら？","7":"もしも...ウォッチャーが消えたら？","8":"もしも...もしかしたら？"}},"8-2":{"type":"tv","id":138503,"title":"スパイダーマン：フレンドリー・ネイバーフッド","season":1,"episodes":{"1":"アメイジング・ファンタジー","2":"パーカーの運","3":"知られざる秘密","4":"それぞれの大舞台","5":"解き放たれたユニコーン","6":"デビルとの戦い","7":"スコーピオン復活","8":"絡まった糸","9":"ヒーローか脅威か","10":"これが運命なら..."}},"8-3":{"type":"movie","id":822119,"title":"キャプテン・アメリカ：ブレイブ・ニュー・ワールド"},"8-4":{"type":"tv","id":202555,"title":"デアデビル：ボーン・アゲイン","season":1,"episodes":{"1":"天国のひととき","2":"大衆へのアピール","3":"手のなかの空虚","4":"司法にはかくあるべし","5":"マスクの力","6":"過剰な力","7":"芸術のための芸術","8":"歓喜の島","9":"地獄行き"}},"9-0":{"type":"tv","id":61889,"title":"Marvel デアデビル","season":1,"episodes":{"1":"戦いのゴング","2":"カットマン","3":"吹雪の中のウサギ","4":"故郷","5":"火の海","6":"濡れ衣","7":"スティック","8":"鏡に映る亡霊","9":"自分の中の悪魔","10":"親友との対立","11":"正しき者の道","12":"残しゆくもの","13":"デアデビル"}},"9-1":{"type":"tv","id":38472,"title":"Marvel ジェシカ・ジョーンズ","season":1,"episodes":{"1":"AKA レディース・ナイト","2":"AKA クラッシュ症候群","3":"AKA 気つけ薬","4":"AKA 99人の能力者","5":"AKA 着ぐるみが命の恩人","6":"AKA 当選詐欺","7":"AKA 一流の変態","8":"AKA ジェシカならどうする","9":"AKA シンビン","10":"AKA 1000回切りつけろ","11":"AKA 耐性をつけてから","12":"AKA 殺しの順番待ち","13":"AKA 笑顔で"}},"9-2":{"type":"tv","id":61889,"title":"Marvel デアデビル","season":2,"episodes":{"1":"新たな戦いの幕開け","2":"捨て駒","3":"ニューヨークの精鋭","4":"復讐の呪文","5":"過去からの呪縛","6":"パートナー不在","7":"海兵隊のプライド","8":"罪深き罪","9":"真実までの7分","10":"檻の中の男","11":"38口径","12":"暗闇の先に待つ闇","13":"地獄にも降る静寂"}},"9-3":{"type":"tv","id":62126,"title":"Marvel ルーク・ケイジ","season":1,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話","9":"第9話","10":"第10話","11":"第11話","12":"第12話","13":"第13話"}},"9-4":{"type":"tv","id":62127,"title":"Marvel アイアン・フィスト","season":1,"episodes":{"1":"帰って来た男","2":"黒木タカが羽ばたく時","3":"うなれ、必殺の拳","4":"伏龍の目覚め","5":"根深き闇","6":"敵陣の決闘","7":"巨悪の巣窟","8":"傷だらけの果実","9":"万の苦痛の知る女","10":"虎穴の中枢","11":"荒馬が帰る場所","12":"ヘビの頭を叩け","13":"火と戯れる龍"}},"9-5":{"type":"tv","id":62285,"title":"Marvel ザ・ディフェンダーズ","season":1,"episodes":{"1":"ヒーローはもうこりごり","2":"強烈な右フック","3":"私のすべて","4":"晩餐","5":"隠れ家","6":"迫りくる死","7":"自分の戦い","8":"街の正義を託されて"}},"9-6":{"type":"tv","id":67178,"title":"Marvel パニッシャー","season":1,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話","9":"第9話","10":"第10話","11":"第11話","12":"第12話","13":"第13話"}},"9-7":{"type":"tv","id":38472,"title":"Marvel ジェシカ・ジョーンズ","season":2,"episodes":{"1":"AKA 話してみて","2":"AKA 不可解な事故","3":"AKA 唯一の生存者","4":"AKA 標的はホームレス","5":"AKA タコ","6":"AKA ビデオ通話は笑顔で","7":"AKA I Want Your Cray Cray","8":"AKA 楽しいことなんて無い","9":"AKA 浴槽にサメ、ベッドに怪物","10":"AKA ポークチョップ","11":"AKA 3人殺してる","12":"AKA 無事を祈って","13":"AKA 遊園地"}},"9-8":{"type":"tv","id":62126,"title":"Marvel ルーク・ケイジ","season":2,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話","9":"第9話","10":"第10話","11":"第11話","12":"第12話","13":"第13話"}},"9-9":{"type":"tv","id":62127,"title":"Marvel アイアン・フィスト","season":2,"episodes":{"1":"鉄拳に怒りをまとい","2":"迫り来る戦火","3":"危うい秘密","4":"アイアン・フィスト捕獲計画","5":"龍の心臓","6":"暗闇で龍は死す","7":"荒ぶる心","8":"超えるべき試練","9":"終わりなき戦争","10":"鋼鉄の決闘"}},"9-10":{"type":"tv","id":61889,"title":"Marvel デアデビル","season":3,"episodes":{"1":"復活","2":"祈りの声","3":"徒労","4":"盲点","5":"完全試合","6":"闇に紛れて悪魔は笑う","7":"爪痕","8":"降り止まぬ衝撃","9":"非情な真実","10":"カレン","11":"再会","12":"最後の賭け","13":"もう一度3人で"}},"9-11":{"type":"tv","id":67178,"title":"Marvel パニッシャー","season":2,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話","9":"第9話","10":"第10話","11":"第11話","12":"第12話","13":"第13話"}},"9-12":{"type":"tv","id":38472,"title":"Marvel ジェシカ・ジョーンズ","season":3,"episodes":{"1":"AKA 完璧なバーガー","2":"AKA いいのよ","3":"AKA 脾臓(ひぞう)摘出","4":"AKA カスタマーサービスで注文","5":"AKA かなわぬ願い","6":"AKA 謝罪の顔","7":"AKA オリジナルの新技","8":"AKA カメラと仲良く","9":"AKA 今日私がしたこと","10":"AKA ヒーローのつもり","11":"AKA ヘルキャット","12":"AKA 虫だらけ","13":"AKA すべて"}},"10-0":{"type":"movie","id":986056,"title":"サンダーボルツ*"},"11-0":{"type":"tv","id":114471,"title":"アイアンハート","season":1,"episodes":{"1":"帰郷","2":"トンデモAI","3":"ヤバめのマント","4":"悪の魔術","5":"私のグリッチ","6":"過去は過去"}},"11-1":{"type":"movie","id":617126,"title":"ファンタスティック４：ファースト・ステップ"},"11-2":{"type":"tv","id":241388,"title":"アイズ・オブ・ワカンダ","season":1,"episodes":{"1":"ライオンの根城へ","2":"伝説と嘘","3":"遺失と拾得","4":"最後のパンサー"}},"11-3":{"type":"tv","id":138505,"title":"マーベル・ゾンビーズ","season":1,"episodes":{"1":"Episode 1","2":"Episode 2","3":"Episode 3","4":"Episode 4"}},"11-4":{"type":"tv","id":198178,"title":"ワンダーマン","season":1,"episodes":{"1":"マチネ","2":"セルフ・テープ","3":"パコイマ","4":"ドアマン","5":"ファウンド・フッテージ","6":"コールバック","7":"キャシー・フリードマン","8":"ユッカ・バレー"}},"11-5":{"type":"tv","id":202555,"title":"デアデビル：ボーン・アゲイン","season":2,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話"}},"11-6":{"type":"movie","id":1439930,"title":"パニッシャー：ワン・ラスト・キル"},"11-7":{"type":"tv","id":138502,"title":"X-Men '97","season":2,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話","9":"第9話"}},"11-8":{"type":"movie","id":969681,"title":"スパイダーマン：ブランド・ニュー・デイ"},"11-9":{"type":"tv","id":213375,"title":"ヴィジョンクエスト","season":1,"episodes":{"1":"操り糸なき者","2":"テセウス","3":"再起動","4":"マルウェア","5":"ファイアウォール","6":"行き詰まり","7":"業火","8":"永遠"}},"11-10":{"type":"movie","id":1003596,"title":"アベンジャーズ／ドゥームズデイ"},"12-0":{"type":"tv","id":138503,"title":"スパイダーマン：フレンドリー・ネイバーフッド","season":2,"episodes":{"1":"第1話","2":"第2話","3":"第3話","4":"第4話","5":"第5話","6":"第6話","7":"第7話","8":"第8話","9":"第9話","10":"第10話"}},"12-1":{"type":"movie","id":1003598,"title":"Avengers: Secret Wars"}} /* CATALOG_END */;
 const flatItems=[];
 function collect(items){(items||[]).forEach(it=>flatItems.push({id:it.old,type:it.x[0],name:it.x[1],date:it.x[2]||''}))}
 function collectGroups(gs){(gs||[]).forEach(g=>collect(g.items))}
@@ -67,7 +76,35 @@ const all=flatItems;
 const KEY='marvel-watchlist-2026-v1';
 const $=id=>document.getElementById(id);
 const allowedIds=new Set(all.map(x=>x.id));
-function clean(v){return Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>allowedIds.has(k)&&typeof x==='boolean'))}
+const episodeNumbers=id=>Object.keys(catalog[id]?.episodes||{}).map(Number);
+const watched=(id,data=state)=>data[id]?episodeNumbers(id):(data['ep-'+id]||[]);
+function episodePatch(id,selected){
+  const numbers=episodeNumbers(id);
+  const seen=numbers.filter(n=>selected.includes(n));
+  const full=numbers.length>0 && seen.length===numbers.length;
+  return {[id]:full,['ep-'+id]:full?[]:seen};
+}
+function clean(v){
+  const out=Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>allowedIds.has(k)&&typeof x==='boolean'));
+  for(const {id} of all){
+    const key='ep-'+id;
+    if(Array.isArray(v?.[key]) && episodeNumbers(id).length)
+      Object.assign(out,episodePatch(id,out[id]?episodeNumbers(id):v[key]));
+  }
+  return out;
+}
+function wholeWork(id,value){
+  return episodeNumbers(id).length?{[id]:value,['ep-'+id]:[]}:{[id]:value};
+}
+function mergeGuest(local,cloud){
+  const patch={};
+  for(const {id} of all){
+    if(local[id]) Object.assign(patch,wholeWork(id,true));
+    else if(local['ep-'+id]?.length)
+      Object.assign(patch,episodePatch(id,[...watched(id,cloud),...watched(id,local)]));
+  }
+  return patch;
+}
 function getLocal(k){try{return localStorage.getItem(k)}catch{return null}}
 function putLocal(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
 function guest(){try{return clean(JSON.parse(getLocal(KEY)||'{}'))}catch{return {}}}
@@ -81,7 +118,7 @@ const firebaseConfig = /* FIREBASE_CONFIG_START */ {
   messagingSenderId: "532356381151",
   appId: "1:532356381151:web:f1a77eedd70d1f942e6c6a"
 } /* FIREBASE_CONFIG_END */;
-const posters = /* POSTERS_START */ {} /* POSTERS_END */;
+const posters = /* POSTERS_START */ {"0-0":"/p83fuvPHucZ1JO2EZ0bFjTlXf1f.jpg","0-1":"/dIxnNDEJP2XGyw9KigHwSMZCllM.jpg","0-2":"/wK68ovsSYZNM1adbg0BBqHZ1G3N.jpg","0-3":"/2xUDJQs4kGKeLszy9E9nD19DCLA.jpg","0-4":"/2YEbVbf4pSRv0o5T47V2typraZu.jpg","0-5":"/l1SWn7SdwvAowNfC4ojV2B9LDgs.jpg","1-0":"/cipMgzDMOSXygrXyCXVahNGQ1SK.jpg","1-1":"/egWwgHwt8L3sukKBPT9UuOC1JPQ.jpg","1-2":"/npB83Gapjes4zsDMgeaMOp8xOgy.jpg","1-3":"/HZ9wW4KbX73rR5PQpgsuOkCU99.jpg","1-4":"/jSaRZoFY8gAioBO9nMnSGA3mjl6.jpg","1-5":"/luSB3r1GPao9RuMSZVZhIe8oIMZ.jpg","2-0":"/qCZnPrC5NGjnO7uTqCD5JkCBALQ.jpg","2-1":"/u3IVExJVyFEiBW4xtIjQhWFuO38.jpg","2-2":"/nXguM4n72qP4o3qFVTEWZ33pjpB.jpg","2-3":"/x4uMWPwYUljcc6LWJSZNq19HryO.jpg","2-4":"/22v9TpnY5doZg6muPKZTaHVmKmi.jpg","2-5":"/teEs4qQUKzxfYB7hDCZnIBzRYmd.jpg","2-6":"/4szrEPRLfw1iqk30tWywoL1uEqG.jpg","2-7":"/xChXTsWdaJKkdA5AF6f9UmyXhqX.jpg","2-8":"/bKFQqlpD1M7MnMeaIyUIYiAIdd9.jpg","2-9":"/uNWEDJzeH8VLHrs2iHkosYp2Y6W.jpg","2-10":"/tUzyW3leKzGeIcsMWld6cYhcO4b.jpg","3-0":"/8BSVNGpZwZDScVv8e5S1c8XIjeJ.jpg","3-1":"/6kbAMLteGO8yyewYau6bJ683sw7.jpg","3-2":"/8uVqe9ThcuYVNdh4O0kuijIWMLL.jpg","3-3":"/5qJiKpvTWM0uj2S5tyjtWnMl1A5.jpg","3-4":"/4cCIHQo91crwy4C3ao3AIztoUlb.jpg","3-5":"/gKZpP4chV7t2ECQZRP0oLBHfPek.jpg","3-6":"/tCsj0decin7aPfckAbmNWiRS29P.jpg","3-7":"/n6DA3z6uEzUGHpb2AyZdba2u1nU.jpg","3-8":"/j2vwjzuofol93OcSn8xAHJiTEoz.jpg","3-9":"/zPFm8ZbvdzoViRHnLi8cH7TBS1B.jpg","3-10":"/du5PijUU5ZO64WrY9VhcLjQt87B.jpg","3-11":"/34drYCa6yd4RWoO1aJH4CewjL0N.jpg","3-12":"/pxhxlAkUxfLAb3dPBXcEEsSlncT.jpg","3-13":"/oZmqHnWJVQLOKOibDa34W4iGBZU.jpg","3-14":"/3oQZwI9amhGVYQ7Syvh9FunWk1.jpg","3-16":"/cB1kPUw8brtZRbXSKp1gdkWhd9q.jpg","3-17":"/7EMWk2JM7NutTcWzyyERLPnOHLB.jpg","4-0":"/sF8z34NGwy1qGr3kWYIGgWO8hYl.jpg","4-1":"/waTQqjV1dvGlbCAhN2VAIierdev.jpg","4-3":"/7b4qBnExIjuANVDKWyVN8gVVOXS.jpg","4-4":"/9XUsRYZv6RI1OoN1YT2rXZbpnM5.jpg","4-5":"/b6ipQGmVXqeyWLTbMxKCOWCuv1m.jpg","4-6":"/q3SDeBfvn5mNMeHSMBoRhNtv2Bv.jpg","4-7":"/eVqz9zgvGYVqvHOg1QlHWrGTpz3.jpg","4-8":"/3kQ7wDhrAd02fEwSBGQ1ZtCJDze.jpg","5-0":"/axu6yoVMnoXIPL2XTIxXRVq2JGL.jpg","5-1":"/aULWfwzhEQCqppZYjJWPsPMffrN.jpg","5-2":"/8ytUYxV7Puzf9lDdrqFlinVeOZg.jpg","5-3":"/r080DGEBrur8yZ6LMztafAoPC3e.jpg","5-4":"/9ClbjVada4E8vUtoq7YfBdLwPSj.jpg","5-5":"/xIfVsRobT3MZ5hTlCetDILE2zS.jpg","5-6":"/v3nzutbUIGZROj82ZrPpVvx8xwU.jpg","5-7":"/wK8pmNSzfdnYTBROt4veWJ0FC2w.jpg","5-8":"/3sycsHgzaq5K9Q5wJ0rprURe6p9.jpg","5-9":"/h1H2eBYr2mmqjr0NPofK3ZPSRCt.jpg","6-0":"/zhqrRtBVHAbHqLl9O5dMYAHeyFH.jpg","6-1":"/5nwP7IpkgSXdRfZ9qipTsmx6Wne.jpg","7-0":"/sBT3LwOubAYf8PhODQbC02g3L4T.jpg","7-1":"/hrFaz7FmBY8DRJ2tY9GliAfum4z.jpg","7-2":"/lNMtF62HCd6Z62F668Mkl6ATBFc.jpg","7-4":"/t79MwIBDLS8zsF0imrkfkMVXoKQ.jpg","7-5":"/cba6ju8CgRQVmbs86vfl0Nn91rB.jpg","7-6":"/8iMXNYOee3xIskzh6ox7DgYkHZF.jpg","7-7":"/zqgdH80qschXeClxIU5mPvicBTz.jpg","8-0":"/gL6Vz7j87Xmp3EyCDJ9SsKOzzB7.jpg","8-1":"/jNn96YbuAwNxOhyEI2bFPZpjF8Q.jpg","8-2":"/mloOt1HXlJpKVlv6hLxgR536htD.jpg","8-3":"/bvSaHm4mqNP20B0C00XRh0PeNHd.jpg","8-4":"/eVs9txqAYDNCQlevGq1yA7hryYa.jpg","10-0":"/q9X2CbexqGwkpkVI8ORWkQ5vltj.jpg","11-0":"/iVtO56WMWaZ4AMdmXWxty09zoui.jpg","11-2":"/sCiX8QV8sY7WkOJkWCUrQj3xZ2h.jpg","11-3":"/wofiHMsXxmp0lTafcBrgciSxBVx.jpg","11-4":"/jFgl6nRPZp4xD4uLj3MluYK0RUM.jpg","11-5":"/timvsedxh5ce795tsv6EDTZmmXW.jpg","11-6":"/2McZwljZuKywP9aepis2Z1RUT87.jpg","11-7":"/2HKBc5UiFw8JrruHq8S1Y7TnlW0.jpg","11-8":"/hvbs76wGMZYqJSvaRps5jDzHUhN.jpg","11-10":"/sayTzWRvCFtDh9UzYMN0vLeXINF.jpg","12-0":"/x59Wpuh4AqZ9mMPUiotQzYmFUl4.jpg","3-15":"/3SUskaGEvkdDw54oHf73ZKzl7Vk.jpg","4-2":"/fIm1Exwe7Q57z5jFM33l1w90A3f.jpg","7-3":"/bdpbXGczc9zvRyYVUvNci1KWnfx.jpg","9-0":"/zFmJQzl6bFrdpHhDkxXmboyykqD.jpg","9-1":"/9wwfowgVJDouHQdUsIcNhgbIUlG.jpg","9-2":"/opHoslNCxkgoCaGhfO66fvCSH83.jpg","9-3":"/8Z875pkCNeufkTQrHjdPcaHi7NP.jpg","9-4":"/usGfoL4RfX15f1sQcX3Sgw4YRf4.jpg","9-5":"/4COAMPA6LPkPBd1xdm9paN4LCD8.jpg","9-6":"/dOkJ6TJKQjsz2XwXyp2VYpkeE5g.jpg","9-7":"/tKirVNmDmwYjqehjPpyjr1n3U2F.jpg","9-8":"/quTfV803fGaSADzTeEqCbIZnt9d.jpg","9-9":"/vXYvfCWvz5W0rErCpNIq09urhzW.jpg","9-10":"/zH6sgePlr1XX0jSZypbfQmr70Lf.jpg","9-11":"/agNYq5XZnGfmYetUMyyM2RdPY70.jpg","9-12":"/dOPx3bj3x6eXYXQJUUIHXvWRSSB.jpg","11-1":"/7AuLDxII9LcORX4dFa0QeXTqjyC.jpg","11-9":"/xK27l5uwaVyZSlENWnmLlWwDQNS.jpg","12-1":"/f0YBuh4hyiAheXhh4JnJWoKi9g5.jpg"} /* POSTERS_END */;
 function setStatus(t){$('authStatus').textContent=t}
 function saveGuest(){if(!putLocal(KEY,JSON.stringify(state)))setStatus('端末内に保存できません。バックアップを推奨します。')}
 function updateProgress(patch){if(syncing)return;state={...state,...patch};if(account){if(saveCloud)saveCloud(patch)}else saveGuest();render()}
@@ -99,8 +136,29 @@ function renderStats(){
 }
 
 const openNodes=new Set();
-function isVisibleItem(it,q,f){return (!q||(it.x[1]+' '+it.x[0]+' '+(it.x[2]||'')).toLowerCase().includes(q))&&(f==='all'||(f==='done'?!!state[it.old]:!state[it.old]))}
-function checkRow(it){return `<label class="item ${posterMode?'with-poster':''} ${state[it.old]?'done':''}"><input type="checkbox" data-id="${it.old}" ${syncing?'disabled':''} ${state[it.old]?'checked':''}>${posterHTML(it.old)}<span class="item-main"><span class="item-title">${esc(it.x[1])}</span><span class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}</span></span></label>`}
+const openEpisodes=new Set();
+// 未登録の新シーズンは、既存シーズンからシリーズだけを特定する。
+const upcomingSeries={'12-10':'8-4','12-11':'8-2','12-12':'11-4'};
+function displayTitle(it){
+  const m=catalog[it.old];
+  if(!m)return it.x[1];
+  return m.title+(m.season?' シーズン'+m.season:'');
+}
+function isVisibleItem(it,q,f){return (!q||[displayTitle(it),...it.x].join(' ').toLowerCase().includes(q))&&(f==='all'||(f==='done'?!!state[it.old]:!state[it.old]))}
+function checkRow(it){
+  const id=it.old,m=catalog[id],title=displayTitle(it),numbers=episodeNumbers(id);
+  const seen=watched(id),opened=openEpisodes.has(id);
+  const series=catalog[upcomingSeries[id]];
+  const route=m?m.type+'/'+m.id+(m.season?'/season/'+m.season:''):series?'tv/'+series.id:'search?query='+encodeURIComponent(it.x[1]);
+  const toggle=numbers.length?`<button type="button" data-episodes="${id}" aria-controls="episodes-${id}" aria-expanded="${opened}">${opened?'▾':'▸'} 各話　${seen.length} / ${numbers.length}</button>`:'';
+  const rows=opened?numbers.map(n=>{
+    const name=m.episodes[n];
+    return `<label class="episode"><input type="checkbox" data-work="${id}" data-episode="${n}" ${syncing?'disabled':''} ${seen.includes(n)?'checked':''}><span>第${n}話</span>${name==='第'+n+'話'?'':esc(name)}</label>`;
+  }).join(''):'';
+  return `<label class="item ${posterMode?'with-poster':''} ${state[id]?'done':''}"><input type="checkbox" data-id="${id}" ${syncing?'disabled':''} ${state[id]?'checked':''}>${posterHTML(id)}<span class="item-main"><span class="item-title">${esc(title)}</span><span class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}</span></span></label>
+    <div class="work-actions">${toggle}<a href="https://www.themoviedb.org/${esc(route)}${m||series?'?language=ja-JP':'&amp;language=ja-JP'}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}をTMDBで開く">${m?'詳細':series?'シリーズ詳細':'TMDBで検索'} ↗</a></div>
+    ${numbers.length?`<div class="episodes" id="episodes-${id}" ${opened?'':'hidden'}>${rows}</div>`:''}`;
+}
 function disclosure(key,title,content,level=1){
   if(!content)return '';
   const opened=openNodes.has(key);
@@ -134,7 +192,22 @@ function render(){
     out+=`<section class="section"><button type="button" class="section-head" aria-expanded="${phaseOpen}" data-phase="${gi}"><span><span class="phase-title">${esc(g.title)}</span><small>${done}/${groupItems.length} 視聴済み${g.excludeFromProgress?'（進捗対象外）':''}</small></span><span class="chev">${phaseOpen?'▼':'▶'}</span></button><div class="section-body" ${phaseOpen?'':'hidden'}>${body}</div></section>`;
   });
   $('list').innerHTML=out||'<div class="empty">該当する作品がありません。</div>';
-  document.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('change',e=>updateProgress({[e.target.dataset.id]:e.target.checked})));
+  document.querySelectorAll('[data-id]').forEach(el=>{
+    const id=el.dataset.id;
+    el.indeterminate=!state[id] && watched(id).length>0;
+    el.onchange=()=>updateProgress(wholeWork(id,el.checked));
+  });
+  document.querySelectorAll('[data-episodes]').forEach(el=>el.onclick=()=>{
+    const id=el.dataset.episodes;
+    if(openEpisodes.has(id))openEpisodes.delete(id);else openEpisodes.add(id);
+    render();
+    document.querySelector('[data-episodes="'+id+'"]')?.focus({preventScroll:true});
+  });
+  document.querySelectorAll('[data-episode]').forEach(el=>el.onchange=()=>{
+    const id=el.dataset.work,n=Number(el.dataset.episode),seen=new Set(watched(id));
+    if(el.checked)seen.add(n);else seen.delete(n);
+    updateProgress(episodePatch(id,[...seen]));
+  });
   document.querySelectorAll('[data-phase]').forEach(el=>el.addEventListener('click',()=>{
     const i=Number(el.dataset.phase), closing=!closedPhases.has(i);
     const stuck=el.parentElement.getBoundingClientRect().top < stickyTop('phase');
@@ -155,7 +228,7 @@ function render(){
     if(closing&&stuck){const target=[...document.querySelectorAll('[data-node]')].find(x=>x.dataset.node===k);if(target)scrollToElement(target.parentElement,stickyTop(level))}
   }));
   document.querySelectorAll('img.poster').forEach(img=>img.addEventListener('error',()=>{const p=document.createElement('span');p.className='poster poster-placeholder';p.textContent='–';img.replaceWith(p)}));
-  const toggles=$('list').querySelectorAll('[aria-expanded]');
+  const toggles=$('list').querySelectorAll('[data-phase],[data-node]');
   $('expand').disabled=!toggles.length;
   $('expand').textContent=allExpanded()?'すべて閉じる':'すべて開く';
   layoutSticky();
@@ -185,7 +258,7 @@ function scrollToElement(el,top){window.scrollTo({top:Math.max(0,window.scrollY+
 new ResizeObserver(layoutSticky).observe(document.querySelector('.toolbar'));window.addEventListener('resize',layoutSticky);
 function openMatches(){closedPhases.clear();groups.forEach(g=>Object.entries(g.prereqById||{}).forEach(([id,gs])=>{openNodes.add('prereq-'+id);gs.forEach((_,i)=>openNodes.add('series-'+id+'-'+i))}))}
 function allExpanded(){
-  return !$('list').querySelector('[aria-expanded="false"]');
+  return !$('list').querySelector('[data-phase][aria-expanded="false"],[data-node][aria-expanded="false"]');
 }
 function showResults(){
   const scrolled=$('list').getBoundingClientRect().top<stickyTop('phase');
@@ -200,13 +273,14 @@ $('expand').addEventListener('click',()=>{
   if(closing){
     groups.forEach((_,i)=>closedPhases.add(i));
     openNodes.clear();
+    openEpisodes.clear();
   }else openMatches();
   render();
   if(closing)scrollToElement($('list'),stickyTop('phase'));
 });
 $('posterBtn').addEventListener('click',()=>{posterMode=!posterMode;putLocal('marvel-poster-mode',posterMode?'on':'off');render()});
 $('export').addEventListener('click',()=>{let blob=new Blob([JSON.stringify({version:1,source:'note.com/kae0926/n/nfd778d6040c8',progress:state},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='marvel-watchlist-progress.json';a.click();URL.revokeObjectURL(a.href)});
-$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!obj.progress||typeof obj.progress!=='object')throw Error();if(syncing)return;if(!confirm('現在のチェック状態をバックアップの内容で置き換えますか？'))return;const v=clean(obj.progress);updateProgress(Object.fromEntries(all.map(x=>[x.id,!!v[x.id]])));alert('進捗を読み込みました。')}catch(err){alert('このファイルは読み込めませんでした。')}e.target.value=''});
+$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!obj.progress||typeof obj.progress!=='object')throw Error();if(syncing)return;if(!confirm('現在のチェック状態をバックアップの内容で置き換えますか？'))return;const v=clean(obj.progress);updateProgress({...Object.assign({},...all.map(x=>wholeWork(x.id,false))),...v});alert('進捗を読み込みました。')}catch(err){alert('このファイルは読み込めませんでした。')}e.target.value=''});
 render();
 async function initFirebase(){
  if(!firebaseConfig.apiKey||!firebaseConfig.projectId||!firebaseConfig.authDomain){setStatus('端末内に保存 · Googleログイン未設定');return}
@@ -226,13 +300,18 @@ async function initFirebase(){
    setStatus('クラウドから読み込み中…');
    const ref=dbSDK.doc(db,'users',user.uid);
    try{
-    const local=guest(),checked=Object.fromEntries(Object.entries(local).filter(([,v])=>v));
-    await dbSDK.getDocFromServer(ref);
+    const local=guest();
+    const current=await dbSDK.getDocFromServer(ref);
+    const checked=mergeGuest(local,clean(current.data()?.progress));
     if(generation!==epoch)return;
-    if(Object.keys(checked).length && confirm('この端末の未ログイン時の視聴済み作品を、このGoogleアカウントに追加しますか？')){
-     await dbSDK.setDoc(ref,{progress:checked},{merge:true});
+    if(Object.keys(checked).length && confirm('この端末の未ログイン時の視聴済み作品・各話を、このGoogleアカウントに追加しますか？')){
+     await dbSDK.runTransaction(db,async tx=>{
+       const snapshot=await tx.get(ref);
+       if(generation!==epoch)throw Error('Account changed');
+       tx.set(ref,{progress:mergeGuest(local,clean(snapshot.data()?.progress))},{merge:true});
+     });
      if(generation!==epoch)return;
-     putLocal(KEY,'{}');
+     if(JSON.stringify(guest())===JSON.stringify(local))putLocal(KEY,'{}');
     }
     // Listen for server changes; do not persist signed-in data into the guest account.
     unsubscribe=dbSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
