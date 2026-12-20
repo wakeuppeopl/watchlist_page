@@ -106,6 +106,12 @@ dialog .close{float:right;margin:0 0 6px 8px}
 .compare-row.heading strong{background:#202838}
 #comparisonList .ep-diff{padding-left:0}
 @media(max-width:520px){#comparisonList{--names:118px}.compare-row{grid-template-columns:var(--names) repeat(var(--people),66px)}.friend-form input{font-size:14px}}
+#accountFriends{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+#myCode{letter-spacing:1px;color:#77e1c3;user-select:all}
+#roster>div{padding:8px 0;border-top:1px solid var(--line)}
+#rosterInfo{font-size:13px;color:#94e7d2}
+#accountFriends [hidden]{display:none}
+.compare-row span{overflow-wrap:anywhere}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>日本公開・配信順をベースに、関連作品を本編の前にまとめた視聴リスト。</p></header>
 <div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>進捗対象</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
@@ -130,6 +136,17 @@ dialog .close{float:right;margin:0 0 6px 8px}
 <dialog id="compareDialog" aria-labelledby="compareTitle">
   <button class="close" type="button">閉じる</button>
   <h2 id="compareTitle">フレンド比較</h2>
+  <p id="inviteHint">Googleでログインすると、フレンドIDで申請できます。承認後はお互いの進捗がここに表示されます。</p>
+  <section id="accountFriends" hidden>
+    <div id="codeLine" hidden>自分のID <strong id="myCode"></strong> <button id="copyCode">コピー</button></div>
+    <p>承認すると、お互いの視聴状況と除外対象をリアルタイムで共有します。相手のIDを確認してから承認してください。登録は端末間で同期されます。</p>
+    <form id="inviteForm" class="friend-form" hidden>
+      <input id="inviteCode" aria-label="相手のフレンドID" placeholder="相手のフレンドID（12桁）" maxlength="20" autocomplete="off" required>
+      <button id="sendInvite">申請する</button>
+    </form>
+    <p id="rosterInfo" role="status"></p>
+    <div id="roster"></div>
+  </section>
   <details id="liveBox">
     <summary>自分のリアルタイムリンク</summary>
     <p>専用リンクを知っているログイン済みの人は、停止するまで最新の視聴状況を読めます。転送も可能です。名前・メール・除外中の視聴記録は含みません。通常の「進捗を共有」は共有時点のままです。</p>
@@ -141,7 +158,7 @@ dialog .close{float:right;margin:0 0 6px 8px}
     </div>
     <div id="liveStatus" role="status">Googleログインが必要です。</div>
   </details>
-  <p>1人ずつリンクを追加できます。専用リンクはリアルタイム、通常リンクは共有時点の進捗です。呼び名とリンクはこの画面だけで使い、他の人には送りません。再読み込みで一覧は消えます。</p>
+  <p>1人ずつリンクを追加できます。専用リンクはリアルタイム、通常リンクは共有時点の進捗です。呼び名とリンクはこの画面だけで使い、他の人には送りません。リンクで追加した人だけ再読み込みで消えます。</p>
   <button id="compareLogin" hidden>Googleでログイン</button>
   <form class="friend-form" id="friendForm">
     <input id="friendName" type="text" aria-label="呼び名" maxlength="18" placeholder="呼び名（任意）" autocomplete="off">
@@ -164,7 +181,7 @@ dialog .close{float:right;margin:0 0 6px 8px}
         <option value="all">共通の全作品</option>
       </select>
       <span id="matchCount"></span>
-      <button id="forgetFriend">全員を解除</button>
+      <button id="forgetFriend">比較をクリア</button>
     </div>
 
     <div id="comparisonList"></div>
@@ -674,7 +691,146 @@ for(const dialog of document.querySelectorAll('dialog')){
 const friends=[];
 let liveSession=null,friendNumber=0;
 const keyPattern=/^[a-f0-9]{48}$/;
+function setupRoster(session,uid,userRef){
+  const {sdk,db}=session;
+  const own=sdk.doc(db,'friendIds',uid);
+  const active=()=>liveSession===session;
+  const listeners=[],pairs=new Map();
+  const info=t=>{if(active())$('rosterInfo').textContent=t};
+  const failure=()=>info('フレンド情報を取得できません。接続とFirestoreルールを確認し、再読み込みしてください。');
+  let code='',ready=0;
+  const close=session.close;
+  session.close=()=>{
+    close();
+    listeners.forEach(stop=>stop());
+    $('roster').replaceChildren();
+    $('myCode').textContent=$('rosterInfo').textContent=$('inviteCode').value='';
+    $('inviteForm').hidden=$('codeLine').hidden=true;
+    $('compare').textContent='フレンド比較';
+  };
+  const aliasKey=other=>'watchlist.friend.'+code+'.'+other;
+  const displayName=other=>getLocal(aliasKey(other))||other;
+  function draw(){
+    if(!active())return;
+    const entries=[...pairs.values()];
+    const incoming=entries.filter(d=>!d.accepted&&d.recipient===code).length;
+    $('compare').textContent='フレンド比較'+(incoming?'（申請 '+incoming+'）':'');
+    const selected=new Set(entries.filter(d=>d.accepted).map(d=>d.other));
+    for(let i=friends.length-1;i>=0;i--){
+      const f=friends[i];
+      if(f.code&&!selected.has(f.code)){
+        f.stop?.();f.stop=null;friends.splice(i,1);
+      }
+    }
+    for(const other of selected){
+      const existing=friends.find(f=>f.code===other);
+      if(existing)existing.name=displayName(other);
+      else friends.push({code:other,name:displayName(other),status:'接続中…'});
+    }
+    $('roster').innerHTML=entries.map(d=>{
+      const received=d.recipient===code;
+      const label=d.accepted?'登録済み':received?'申請が届いています':'申請中';
+      const button=(action,title)=>'<button data-pair="'+esc(d.id)+'" data-action="'+action+'">'+title+'</button>';
+      return '<div class="friend-form"><strong>'+esc(d.other)+'</strong> '+label+
+        (d.accepted?button('alias','呼び名')+button('remove','解除'):received?button('approve','承認')+button('reject','拒否'):button('cancel','取消'))+'</div>';
+    }).join('');
+    watchFriend();
+    renderComparison();
+  }
+  session.draw=draw;
+  session.publishRoster=async()=>{
+    if(!active()||!code)return;
+    const view=sdk.doc(db,'friendViews',code);
+    try{
+      await sdk.runTransaction(db,async tx=>{
+        const user=await tx.get(userRef),current=await tx.get(view);
+        const payload=snapshotHash(clean(user.data()?.progress));
+        if(active()&&current.data()?.payload!==payload)tx.set(view,{payload});
+      });
+    }catch{info('進捗の反映に失敗しました。再読み込みしてください。')}
+  };
+  $('copyCode').onclick=async()=>{
+    try{await navigator.clipboard.writeText(code);info('IDをコピーしました。')}
+    catch{info('表示されたIDを選択してコピーしてください。')}
+  };
+  $('inviteForm').onsubmit=async e=>{
+    e.preventDefault();
+    const recipient=$('inviteCode').value.toUpperCase().replace(/[\s-]/g,'');
+    if(!code||ready!==2||!active())return;
+    if(!/^[A-F0-9]{12}$/.test(recipient)||recipient===code)return info('相手の12桁のIDを入力してください。');
+    if([...pairs.values()].some(d=>d.other===recipient))return info('すでに申請中または登録済みです。');
+    $('sendInvite').disabled=true;
+    try{
+      await sdk.setDoc(sdk.doc(db,'friendPairs',code+'_'+recipient),{sender:code,recipient,accepted:false});
+      if(active())$('inviteCode').value='';
+      info('申請を送りました。');
+    }catch{info('申請できませんでした。相手のIDと接続を確認してください。')}
+    finally{if(active())$('sendInvite').disabled=false}
+  };
+  $('roster').onclick=async e=>{
+    const {pair,action}=e.target.dataset,d=pairs.get(pair);
+    if(!d||!active())return;
+    if(action==='alias'){
+      const name=prompt('このブラウザで使う呼び名（18文字まで、空欄でID表示）',getLocal(aliasKey(d.other))||'');
+      if(name===null)return;
+      if(!putLocal(aliasKey(d.other),Array.from(name.trim()).slice(0,18).join('')))return info('呼び名を保存できませんでした。');
+      draw();
+      return;
+    }
+    if(action==='remove'&&!confirm(d.other+' との双方向の共有を停止しますか？ 別途発行した専用リンクは有効なままです。'))return;
+    try{
+      const ref=sdk.doc(db,'friendPairs',pair);
+      await sdk.runTransaction(db,async tx=>{
+        const snap=await tx.get(ref);
+        if(!active()||snap.data()?.accepted!==d.accepted)throw Error();
+        if(action==='approve')tx.update(ref,{accepted:true});
+        else tx.delete(ref);
+      });
+      info(({approve:'承認しました。',reject:'拒否しました。',cancel:'申請を取り消しました。',remove:'フレンドを解除しました。'})[action]);
+    }catch{info('変更できませんでした。最新の一覧を確認してください。')}
+  };
+  async function init(){
+    info('フレンドIDを確認中…');
+    const id=await sdk.runTransaction(db,async tx=>{
+      const current=await tx.get(own);
+      if(current.exists())return current.data().code;
+      const value=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+      tx.set(own,{code:value});
+      tx.set(sdk.doc(db,'friendCodes',value),{owner:uid});
+      return value;
+    });
+    if(!active())return;
+    code=id;
+    $('myCode').textContent=code;
+    $('codeLine').hidden=false;
+    session.publishRoster();
+    for(const field of ['sender','recipient']){
+      let loaded=false;
+      const query=sdk.query(sdk.collection(db,'friendPairs'),sdk.where(field,'==',code));
+      listeners.push(sdk.onSnapshot(query,{includeMetadataChanges:true},snap=>{
+        if(!active()||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
+        for(const [key,d] of pairs)if(d[field]===code)pairs.delete(key);
+        snap.forEach(doc=>{
+          const d=doc.data();
+          pairs.set(doc.id,{...d,id:doc.id,other:d.sender===code?d.recipient:d.sender});
+        });
+        if(!loaded){
+          loaded=true;
+          if(++ready===2){
+            $('inviteForm').hidden=false;
+            $('sendInvite').disabled=false;
+            info('');
+          }
+        }
+        draw();
+      },failure));
+    }
+  }
+  init().catch(failure);
+}
 function refreshLiveControls(){
+  $('inviteHint').hidden=!!account;
+  $('accountFriends').hidden=!account;
   const key=liveSession?.key||'';
   $('startLive').hidden=!!key;
   $('startLive').disabled=!liveSession?.ready||syncing||liveSession?.busy;
@@ -686,7 +842,7 @@ function refreshLiveControls(){
   $('liveStatus').textContent=liveSession?.status||(!account?'Googleログインが必要です。':'設定を確認中…');
 }
 function pauseReading(){
-  for(const f of friends)if(f.key){
+  for(const f of friends)if(f.key||f.code){
     f.stop?.(); f.stop=null; f.data=null;
   }
   $('comparison').hidden=true;
@@ -694,11 +850,11 @@ function pauseReading(){
 function watchFriend(){
   if(!$('compareDialog').open)return;
   for(const f of friends){
-    if(!f.key||f.stop)continue;
+    if((!f.key&&!f.code)||f.stop)continue;
     if(!liveSession){f.status='Googleログインが必要です';continue}
     f.status='接続中…';
     const {sdk,db}=liveSession;
-    const ref=sdk.doc(db,'liveViews',f.key);
+    const ref=f.code?sdk.doc(db,'friendViews',f.code):sdk.doc(db,'liveViews',f.key);
     const stop=sdk.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
       if(f.stop!==stop)return;
       const payload=snap.data()?.payload;
@@ -771,6 +927,7 @@ function setupLive(sdk,db,uid,userRef){
     status(session.key?'リアルタイム共有中':'現在は共有していません。');
     session.publish();
   },()=>{session.ready=false;status('専用リンクは利用できません。Firestoreのルールを確認してください。')});
+  setupRoster(session,uid,userRef);
   refreshLiveControls();
   watchFriend();
 }
@@ -793,7 +950,7 @@ function renderComparison(){
   $('friendStatus').innerHTML=friends.map((f,i)=>`<div><strong>${esc(f.name)}</strong> ${f.status}<button data-remove="${i}" aria-label="${esc(f.name)}を比較から外す">外す</button></div>`).join('');
   const active=friends.filter(f=>f.data);
   $('comparison').hidden=!active.length||syncing;
-  if(!active.length||syncing)return;
+  if(!active.length||syncing){$('scores').replaceChildren();$('comparisonList').replaceChildren();return}
   const people=[{name:'自分',data:state},...active];
   const skip=new Set(people.flatMap(f=>[...exclusionsFor(f.data.excluded)]));
   const common=mainWorks.filter(it=>!skip.has(it.old));
@@ -880,6 +1037,7 @@ $('compare').onclick=()=>{
     return;
   }
   $('compareDialog').showModal();
+  liveSession?.draw?.();
   refreshLiveControls();
   watchFriend();
   renderComparison();
@@ -975,7 +1133,7 @@ async function initFirebase(){
      state=clean(snap.data()?.progress);syncing=false;
      setStatus((user.displayName||'Googleアカウント')+' · '+(snap.metadata.hasPendingWrites?'同期中…':snap.metadata.fromCache?'オフライン（キャッシュ）':'クラウド同期済み'));
      actions();render();refreshLiveControls();
-     if(!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache)liveSession?.publish();
+     if(!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache){liveSession?.publish();liveSession?.publishRoster?.()}
     },e=>{if(generation!==epoch)return;syncing=true;setStatus('同期エラー: '+(e.code||'通信エラー')+'。再読み込みしてください。');$('logout').disabled=false;render()});
     saveCloud=async patch=>{
      pending++;setStatus('クラウドに保存中…');actions();
