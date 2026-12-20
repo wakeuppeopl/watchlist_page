@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131c"><title>MARVEL WATCHLIST</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1018;--panel:#171c28;--panel2:#202737;--line:#30394b;--text:#f4f6fb;--muted:#9ba7ba;--accent:#e62429;--green:#54d69a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#35202a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}.hero{padding:24px 0 20px;border-bottom:1px solid var(--line)}.eyebrow{color:#ff777b;font-size:12px;font-weight:800;letter-spacing:.18em}.hero h1{font-size:clamp(28px,6vw,46px);line-height:1.05;margin:8px 0}.hero p{color:var(--muted);margin:8px 0 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat,.toolbar,.section{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stat{padding:14px}.stat b{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}.progress{height:9px;background:#30394b;border-radius:20px;overflow:hidden;margin-top:12px}.progress>div{height:100%;background:linear-gradient(90deg,#e62429,#ff777b);width:0;transition:width .2s}.toolbar{padding:12px;display:flex;gap:9px;flex-wrap:wrap;position:sticky;top:8px;z-index:5;backdrop-filter:blur(12px)}input,select,button{font:inherit}input[type=search],select{background:#101521;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;min-width:0}input[type=search]{flex:1;min-width:170px}button{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:9px;cursor:pointer}button:hover{border-color:#e86b70}.section{margin-top:16px;overflow:visible;border-radius:14px}.section-head{position:sticky;top:var(--phase-top,76px);z-index:4;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #0008;padding:15px 17px;background:linear-gradient(100deg,#242c3d,#171c28);display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.phase-title{display:block;font-size:17px;font-weight:700;margin:0}.section-head small{color:var(--muted)}.section-body{padding:4px 14px 12px}.tree-node{margin:5px 0 7px}.tree-toggle{position:sticky;top:var(--group-top,145px);z-index:3;display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#1b2433;border-color:#39465c;font-weight:700}.tree-toggle:hover{border-color:#e86b70}.tree-arrow{color:#ff9a9d;font-size:11px;flex:none}.tree-content{margin:5px 0 8px 14px;padding-left:12px;border-left:2px solid #59677e}.level-2 .tree-toggle{top:var(--series-top,190px);z-index:2;background:#151d2a;font-size:13px;color:#e6eaf2}.anchored-item{padding:5px 0 9px}.tree-parent-label{font-weight:700;padding:8px 4px}.anchored-item>.item{border-bottom:0}.tree-content[hidden]{display:none!important}.item{display:flex;align-items:flex-start;gap:12px;padding:11px 4px;border-bottom:1px solid #293142}.item:last-child{border-bottom:0}.item input{accent-color:var(--green);width:19px;height:19px;margin:2px 0 0;flex:none}.item-main{flex:1;min-width:0}.item-title{font-weight:600}.item.done .item-title{text-decoration:line-through;color:#8793a7}.meta{display:flex;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:3px}.tag{border:1px solid var(--line);padding:1px 6px;border-radius:5px}.empty{padding:25px;text-align:center;color:var(--muted)}.foot{color:var(--muted);font-size:12px;margin-top:22px}.hidden{display:none!important}.chev{color:var(--muted)}@media(max-width:560px){.wrap{padding:18px 12px 40px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:21px}.toolbar{top:4px}.section-head{padding:13px}.section-body{padding:2px 11px 9px}}
+
+html{overflow-anchor:none;scroll-behavior:auto}
+.auth{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0;color:var(--muted);font-size:13px}
+.auth button{margin-left:auto}.auth button[hidden]{display:none}
+.item{align-items:center;min-height:66px;position:relative}.item-main{overflow-wrap:anywhere;min-height:43px}.item:not(.with-poster) .item-main{padding-right:41px}
+.poster{width:29px;height:43px;object-fit:cover;border-radius:4px;background:#293142;flex:none}
+.poster-placeholder{display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.tree-toggle{min-height:43px}.section-head{min-height:66px}
+.foot a{color:#ff9a9d}.section-head{width:100%;text-align:left;color:inherit}
+@media(max-width:560px){.tree-content{margin-left:8px;padding-left:7px}.toolbar{gap:6px;padding:8px} .toolbar button{font-size:12px;padding:7px 9px}}
+#expand{min-width:calc(6em + 30px)}#posterBtn{min-width:calc(7em + 30px)}@media(max-width:560px){#expand{min-width:92px}#posterBtn{min-width:98px}}
+</style></head><body><main class="wrap">
+<header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>公開順でたどる、マーベル作品の視聴チェックリスト。映画・ドラマ・アニメ・関連作品まで。</p></header>
+<div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>収録作品</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
+<div class="toolbar"><input id="search" type="search" placeholder="作品名で検索"><select id="filter"><option value="all">すべて</option><option value="todo">未視聴だけ</option><option value="done">視聴済みだけ</option></select><button id="expand">すべて開く</button><button id="posterBtn" aria-pressed="false">ポスター OFF</button><button id="export">進捗を書き出す</button><button id="importBtn">読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div>
+<div id="list"></div>
+<div class="foot">未ログイン時はブラウザ内に保存します。Googleログイン後はアカウントごとにクラウド同期します。バックアップには「進捗を書き出す」を使ってください。<br>収録順・作品名は <a href="https://note.com/kae0926/n/nfd778d6040c8" target="_blank" rel="noopener" style="color:#ff9a9d">元の記事（2026年版）</a> に基づきます。公開予定作品は記事掲載時点の予定として収録しています。<br>非公式のファンサイトです。ポスターデータ: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>。This product uses the TMDB API but is not endorsed or certified by TMDB. <span id="posterStatus"></span></div>
+</main><script>
+const groups=[
+{title:'PHASE 1',items:[{old:'0-0',x:['映画','インクレディブル・ハルク','2008/8/1公開']},{old:'0-1',x:['映画','アイアンマン','2008/9/27公開']},{old:'0-2',x:['映画','アイアンマン2','2010/6/11公開']},{old:'0-3',x:['映画','マイティ・ソー','2011/7/2公開']},{old:'0-4',x:['映画','キャプテン・アメリカ ザ・ファースト・アベンジャー','2011/10/14公開']},{old:'0-5',x:['映画','アベンジャーズ','2012/8/14公開']}]},
+{title:'PHASE 2',items:[{old:'1-0',x:['映画','アイアンマン3','2013/4/26公開']},{old:'1-1',x:['映画','マイティ・ソー／ダーク・ワールド','2013/11/8公開']},{old:'1-2',x:['映画','キャプテン・アメリカ／ウィンター・ソルジャー','2014/4/19公開']},{old:'1-3',x:['映画','ガーディアンズ・オブ・ギャラクシー','2014/9/13公開']},{old:'1-4',x:['映画','アベンジャーズ／エイジ・オブ・ウルトロン','2015/7/4公開']},{old:'1-5',x:['映画','アントマン','2015/9/19公開']}]},
+{title:'PHASE 3',items:[{old:'2-0',x:['映画','シビル・ウォー／キャプテン・アメリカ','2016/4/29公開']},{old:'2-1',x:['映画','ドクター・ストレンジ','2016/10/13公開']},{old:'2-2',x:['映画','ガーディアンズ・オブ・ギャラクシー：リミックス','2017/4/10公開']},{old:'2-3',x:['映画','スパイダーマン：ホームカミング','2017/7/7公開']},{old:'2-4',x:['映画','マイティ・ソー バトルロイヤル','2017/11/3公開']},{old:'2-5',x:['映画','ブラックパンサー','2018/3/1公開']},{old:'2-6',x:['映画','アベンジャーズ／インフィニティ・ウォー','2018/4/27公開']},{old:'2-7',x:['映画','アントマン＆ワスプ','2018/8/31公開']},{old:'2-8',x:['映画','キャプテン・マーベル','2019/3/15公開']},{old:'2-9',x:['映画','アベンジャーズ／エンドゲーム','2019/4/26公開']},{old:'2-10',x:['映画','スパイダーマン：ファー・フロム・ホーム','2019/6/28公開']}]},
+{title:'PHASE 4',items:[{old:'3-0',x:['ドラマ','ワンダヴィジョン','2021/1/15配信']},{old:'3-1',x:['ドラマ','ファルコン＆ウィンター・ソルジャー','2021/3/19配信']},{old:'3-2',x:['ドラマ','ロキ','2021/6/9配信']},{old:'3-3',x:['映画','ブラック・ウィドウ','2021/7/9公開']},{old:'3-4',x:['アニメ','ホワット・イフ…？','2021/8/11配信']},{old:'3-5',x:['映画','シャン・チー／テン・リングスの伝説','2021/9/3公開']},{old:'3-6',x:['映画','エターナルズ','2021/11/5公開']},{old:'3-7',x:['ドラマ','ホークアイ','2021/11/24配信']},{old:'3-8',x:['映画','スパイダーマン：ノー・ウェイ・ホーム','2022/1/7公開']},{old:'3-9',x:['ドラマ','ムーンナイト','2022/3/30配信']},{old:'3-10',x:['映画','ドクター・ストレンジ／マルチバース・オブ・マッドネス','2022/5/4公開']},{old:'3-11',x:['ドラマ','ミズ・マーベル','2022/6/8配信']},{old:'3-12',x:['映画','ソー：ラブ＆サンダー','2022/6/23配信']},{old:'3-13',x:['短編シリーズ','アイ・アム・グルート','2022/8/10配信']},{old:'3-14',x:['ドラマ','シー・ハルク：ザ・アトーニー','2022/8/18配信']},{old:'3-15',x:['スペシャル','ウェアウルフ・バイ・ナイト','2022/10/7配信']},{old:'3-16',x:['映画','ブラックパンサー／ワカンダ・フォーエバー','2022/11/11公開']},{old:'3-17',x:['スペシャル','ガーディアンズ・オブ・ギャラクシー：ホリデー・スペシャル','2022/11/25配信']}]},
+{title:'PHASE 5',items:[
+{old:'4-0',x:['映画','アントマン＆ワスプ：クアントマニア','2023/2/17公開']},{old:'4-1',x:['映画','ガーディアンズ・オブ・ギャラクシー：VOLUME 3','2023/5/3公開']},{old:'4-2',x:['ドラマ','シークレット・インベージョン','2023/6/21配信']},{old:'4-3',x:['短編シリーズ','アイ・アム・グルート シーズン2','2023/9/6配信']},{old:'4-4',x:['ドラマ','ロキ シーズン2','2023/10/6配信']},{old:'4-5',x:['映画','マーベルズ','2023/11/10公開']},{old:'4-6',x:['アニメ','ホワット・イフ…？ シーズン2','2023/12/22配信']},{old:'4-7',x:['ドラマ','エコー','2024/1/10配信']},{old:'4-8',x:['映画','デッドプール＆ウルヴァリン','2024/7/24公開']}
+],
+nested:[
+{title:'デッドプール＆ウルヴァリン鑑賞前',groups:[
+{title:'X-MENシリーズ',items:[{old:'5-0',x:['映画','X-MEN','2000/7/14公開']},{old:'5-1',x:['映画','X-MEN2','2003/5/3公開']},{old:'5-2',x:['映画','X-MEN：ファイナル ディシジョン','2006/9/9公開']},{old:'5-3',x:['映画','ウルヴァリン：X-MEN ZERO','2009/9/11公開']},{old:'5-4',x:['映画','X-MEN：ファースト・ジェネレーション','2011/5/25公開']},{old:'5-5',x:['映画','ウルヴァリン：SAMURAI','2013/9/13公開']},{old:'5-6',x:['映画','X-MEN：フューチャー＆パスト','2014/5/27公開']},{old:'5-7',x:['映画','X-MEN：アポカリプス','2016/8/11公開']},{old:'5-8',x:['映画','LOGAN／ローガン','2017/3/3公開']},{old:'5-9',x:['映画','X-MEN：ダーク・フェニックス','2019/6/7公開']}]},
+{title:'デッドプールシリーズ',items:[{old:'6-0',x:['映画','デッドプール','2016/6/1公開']},{old:'6-1',x:['映画','デッドプール2','2018/6/1公開']}]},
+{title:'その他の関連作品',items:[{old:'7-0',x:['映画','ブレイド','1999/5/22公開']},{old:'7-1',x:['映画','ブレイド2','2002/6/15公開']},{old:'7-2',x:['映画','ブレイド3','2004/12/8公開']},{old:'7-3',x:['ドラマ','ブレイド ブラッド・オブ・カソン','2006']},{old:'7-4',x:['映画','エレクトラ','2005/1/14公開']},{old:'7-5',x:['映画','ファンタスティック・フォー 超能力ユニット','2005/9/17公開']},{old:'7-6',x:['映画','ファンタスティック・フォー：銀河の危機','2007/6/15公開']},{old:'7-7',x:['映画','ファンタスティック・フォー','2015/8/6公開']}]}
+]},
+{title:'デッドプール＆ウルヴァリン以降',items:[{old:'8-0',x:['ドラマ','アガサ・オール・アロング','2024/9/19配信']},{old:'8-1',x:['アニメ','ホワット・イフ…？ シーズン3','2024/12/22配信']},{old:'8-2',x:['アニメ','スパイダーマン：フレンドリー・ネイバーフッド','2025/1/29配信']},{old:'8-3',x:['映画','キャプテン・アメリカ：ブレイブ・ニュー・ワールド','2025/2/14公開']},{old:'8-4',x:['ドラマ','デアデビル：ボーン・アゲイン','2025/3/5配信']}]},
+{title:'デアデビル：ボーン・アゲイン鑑賞前',groups:[
+{title:'デアデビル関連シリーズ',items:[{old:'9-0',x:['ドラマ','デアデビル','記事記載：2025/4/10配信']},{old:'9-1',x:['ドラマ','ジェシカ・ジョーンズ','2015/11/10配信']},{old:'9-2',x:['ドラマ','デアデビル シーズン2','2016/3/18配信']},{old:'9-3',x:['ドラマ','ルーク・ケイジ','2016/9/30配信']},{old:'9-4',x:['ドラマ','アイアン・フィスト','2017/3/17配信']},{old:'9-5',x:['ドラマ','ザ・ディフェンダーズ','2017/8/18配信']},{old:'9-6',x:['ドラマ','パニッシャー','2017/11/17配信']},{old:'9-7',x:['ドラマ','ジェシカ・ジョーンズ シーズン2','2018/3/8配信']},{old:'9-8',x:['ドラマ','ルーク・ケイジ シーズン2','2018/6/22配信']},{old:'9-9',x:['ドラマ','アイアン・フィスト シーズン2','2018/9/7配信']},{old:'9-10',x:['ドラマ','デアデビル シーズン3','2018/10/19配信']},{old:'9-11',x:['ドラマ','パニッシャー シーズン2','2019/1/18配信']},{old:'9-12',x:['ドラマ','ジェシカ・ジョーンズ シーズン3','2019/6/14配信']}]}
+]},
+{title:'PHASE 5 後半',items:[{old:'10-0',x:['映画','サンダーボルツ*','2025/5/2公開']}]}
+]},
+{title:'PHASE 6',items:[{old:'11-0',x:['ドラマ','アイアンハート','2025/6/25配信']},{old:'11-1',x:['映画','ファンタスティック4：ファースト・ステップ','2025/7/24公開']},{old:'11-2',x:['アニメ','アイズ・オブ・ワカンダ','2025/8/1配信']},{old:'11-3',x:['アニメ','マーベル・ゾンビーズ','2025/9/24配信']},{old:'11-4',x:['ドラマ','ワンダーマン','2026/1/28配信']},{old:'11-5',x:['ドラマ','デアデビル：ボーン・アゲイン シーズン2','2026/3/25']},{old:'11-6',x:['スペシャル','パニッシャー：ワン・ラスト・キル','2026/5/13配信']},{old:'11-7',x:['アニメ','X-Men ’97 シーズン2','2026/7/1配信']},{old:'11-8',x:['映画','スパイダーマン：ブランド・ニュー・デイ','2026/7/31公開']},{old:'11-9',x:['ドラマ','ヴィジョン・クエスト','2026/10/14配信']},{old:'11-10',x:['映画','アベンジャーズ／ドゥームズデイ','2026/12/18公開']}]},
+{title:'その他 · 公開予定作品',items:[{old:'12-0',x:['アニメ','スパイダーマン：フレンドリー・ネイバーフッド シーズン2','2026年秋']},{old:'12-1',x:['映画','アベンジャーズ：シークレット・ウォーズ','2027/12/17公開']},{old:'12-2',x:['映画','X-MEN 新作','2027年']},{old:'12-3',x:['映画','ミッドナイト・サンズ','2028年']},{old:'12-4',x:['映画','ゴーストライダー','2028年']},{old:'12-5',x:['映画','ブラックパンサー3','2028年']},{old:'12-6',x:['映画','エターナルズ フォーエバー','2029年']},{old:'12-7',x:['映画','アーマー・ウォーズ','公開日未定']},{old:'12-8',x:['ドラマ','ノヴァ','配信日未定']},{old:'12-9',x:['映画','シャン・チー2','公開日未定']},{old:'12-10',x:['ドラマ','デアデビル：ボーン・アゲイン シーズン3','配信日未定']},{old:'12-11',x:['アニメ','スパイダーマン：フレンドリー・ネイバーフッド シーズン3','配信日未定']},{old:'12-12',x:['ドラマ','ワンダーマン シーズン2','配信日未定']},{old:'12-13',x:['映画','ブレイド','公開日未定']},{old:'12-14',x:['映画','ドクター・ストレンジ3','公開日未定']}]}
+];
+
+// PHASE 5の鑑賞前作品を、対象作品の直下にぶら下がるツリーとして整理する。
+// 既存IDは維持し、保存済みのチェック状態を引き継ぐ。
+const phase5=groups.find(g=>g.title==='PHASE 5');
+const prereqById={};
+if(phase5){
+  const oldNested=phase5.nested||[];
+  oldNested.forEach(n=>{
+    if(n.title==='デッドプール＆ウルヴァリン鑑賞前') prereqById['4-8']=n.groups||[];
+    else if(n.title==='デアデビル：ボーン・アゲイン鑑賞前') prereqById['8-4']=n.groups||[];
+    else if(n.title==='デッドプール＆ウルヴァリン以降') phase5.items.push(...(n.items||[]));
+    else if(n.title==='PHASE 5 後半') phase5.items.push(...(n.items||[]));
+  });
+  phase5.nested=[];
+  phase5.prereqById=prereqById;
+}
+const flatItems=[];
+function collect(items){(items||[]).forEach(it=>flatItems.push({id:it.old,type:it.x[0],name:it.x[1],date:it.x[2]||''}))}
+function collectGroups(gs){(gs||[]).forEach(g=>collect(g.items))}
+groups.forEach(g=>{collect(g.items);if(g.prereqById)Object.values(g.prereqById).forEach(collectGroups)});
+const all=flatItems;
+const KEY='marvel-watchlist-2026-v1';
+const $=id=>document.getElementById(id);
+const allowedIds=new Set(all.map(x=>x.id));
+function clean(v){return Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>allowedIds.has(k)&&typeof x==='boolean'))}
+function getLocal(k){try{return localStorage.getItem(k)}catch{return null}}
+function putLocal(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
+function guest(){try{return clean(JSON.parse(getLocal(KEY)||'{}'))}catch{return {}}}
+let state=guest(), posterMode=getLocal('marvel-poster-mode')==='on';
+let account=null, syncing=false, saveCloud=null;
+const firebaseConfig = /* FIREBASE_CONFIG_START */ {} /* FIREBASE_CONFIG_END */;
+const posters = /* POSTERS_START */ {} /* POSTERS_END */;
+function setStatus(t){$('authStatus').textContent=t}
+function saveGuest(){if(!putLocal(KEY,JSON.stringify(state)))setStatus('端末内に保存できません。バックアップを推奨します。')}
+function updateProgress(patch){if(syncing)return;state={...state,...patch};if(account){if(saveCloud)saveCloud(patch)}else saveGuest();render()}
+function posterUI(){$('posterBtn').textContent='ポスター '+(posterMode?'ON':'OFF');$('posterBtn').setAttribute('aria-pressed',String(posterMode));$('posterStatus').textContent=Object.keys(posters).length?('画像登録 '+Object.keys(posters).length+' / '+all.length+' 件'):'ポスター画像はTMDB取得後に表示されます。'}
+function posterHTML(id){if(!posterMode)return '';const path=posters[id];return typeof path==='string'&&/^\/[a-zA-Z0-9_.-]+$/.test(path)?'<img class="poster" loading="lazy" decoding="async" alt="" src="https://image.tmdb.org/t/p/w92'+path+'">':'<span class="poster poster-placeholder" title="画像未登録">–</span>'}
+function renderStats(){let n=all.filter(x=>state[x.id]).length; $('doneCount').textContent=n;$('totalCount').textContent=all.length;$('percent').textContent=Math.round(n/all.length*100)+'%';$('bar').style.width=(n/all.length*100)+'%'}
+
+const openNodes=new Set();
+function isVisibleItem(it,q,f){return (!q||(it.x[1]+' '+it.x[0]+' '+(it.x[2]||'')).toLowerCase().includes(q))&&(f==='all'||(f==='done'?!!state[it.old]:!state[it.old]))}
+function checkRow(it){return `<label class="item ${posterMode?'with-poster':''} ${state[it.old]?'done':''}"><input type="checkbox" data-id="${it.old}" ${syncing?'disabled':''} ${state[it.old]?'checked':''}>${posterHTML(it.old)}<span class="item-main"><span class="item-title">${esc(it.x[1])}</span><span class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}</span></span></label>`}
+function disclosure(key,title,content,level=1){
+  if(!content)return '';
+  const opened=openNodes.has(key);
+  return `<div class="tree-node level-${level}"><button type="button" class="tree-toggle" data-node="${esc(key)}" aria-expanded="${opened}"><span class="tree-arrow">${opened?'▼':'▶'}</span><span>${esc(title)}</span></button><div class="tree-content" ${opened?'':'hidden'}>${content}</div></div>`;
+}
+function render(){
+  const q=$('search').value.trim().toLowerCase(),f=$('filter').value;
+  let out='';
+  groups.forEach((g,gi)=>{
+    let body='';
+    (g.items||[]).forEach(it=>{
+      const childGroups=g.prereqById?.[it.old];
+      if(childGroups){
+        const prereqTitle=it.old==='4-8'?'デッドプール＆ウルヴァリン鑑賞前':'デアデビル：ボーン・アゲイン鑑賞前';
+        let prereqContent='';
+        childGroups.forEach((gr,si)=>{
+          const rows=(gr.items||[]).filter(x=>isVisibleItem(x,q,f)).map(checkRow).join('');
+          if(!rows)return;
+          // Daredevil has only one prerequisite series group, so show its items directly.
+          if(it.old==='8-4')prereqContent+=rows;
+          else prereqContent+=disclosure(`series-${it.old}-${si}`,gr.title,rows,2);
+        });
+        if(prereqContent)body+=disclosure(`prereq-${it.old}`,prereqTitle,prereqContent,1);
+      }
+      if(isVisibleItem(it,q,f))body+=`<div class="anchored-item">${checkRow(it)}</div>`;
+    });
+    if(!body)return;
+    const groupItems=all.filter(x=>belongsTo(g,x.id));
+    const done=groupItems.filter(x=>state[x.id]).length;
+    const phaseOpen=!closedPhases.has(gi);
+    out+=`<section class="section"><button type="button" class="section-head" aria-expanded="${phaseOpen}" data-phase="${gi}"><span><span class="phase-title">${esc(g.title)}</span><small>${done}/${groupItems.length} 視聴済み</small></span><span class="chev">${phaseOpen?'▼':'▶'}</span></button><div class="section-body" ${phaseOpen?'':'hidden'}>${body}</div></section>`;
+  });
+  $('list').innerHTML=out||'<div class="empty">該当する作品がありません。</div>';
+  document.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('change',e=>updateProgress({[e.target.dataset.id]:e.target.checked})));
+  document.querySelectorAll('[data-phase]').forEach(el=>el.addEventListener('click',()=>{
+    const i=Number(el.dataset.phase), closing=!closedPhases.has(i);
+    const stuck=el.parentElement.getBoundingClientRect().top < stickyTop('phase');
+    if(closing)closedPhases.add(i);else closedPhases.delete(i);
+    render();
+    if(closing&&stuck){
+      const heads=[...document.querySelectorAll('[data-phase]')];
+      const target=heads.find(x=>Number(x.dataset.phase)>i)||heads.find(x=>Number(x.dataset.phase)===i);
+      if(target)scrollToElement(target.parentElement,stickyTop('phase'));
+    }
+  }));
+  document.querySelectorAll('[data-node]').forEach(el=>el.addEventListener('click',()=>{
+    const k=el.dataset.node,closing=openNodes.has(k),parent=el.parentElement;
+    const level=parent.classList.contains('level-2')?'series':'group';
+    const stuck=parent.getBoundingClientRect().top<stickyTop(level);
+    if(closing)openNodes.delete(k);else openNodes.add(k);
+    render();
+    if(closing&&stuck){const target=[...document.querySelectorAll('[data-node]')].find(x=>x.dataset.node===k);if(target)scrollToElement(target.parentElement,stickyTop(level))}
+  }));
+  document.querySelectorAll('img.poster').forEach(img=>img.addEventListener('error',()=>{const p=document.createElement('span');p.className='poster poster-placeholder';p.textContent='–';img.replaceWith(p)}));
+  const toggles=$('list').querySelectorAll('[aria-expanded]');
+  $('expand').disabled=!toggles.length;
+  $('expand').textContent=allExpanded()?'すべて閉じる':'すべて開く';
+  layoutSticky();
+  posterUI();
+  renderStats();
+}
+const closedPhases=new Set();
+function belongsTo(g,id){
+  const ids=[];
+  function add(items){(items||[]).forEach(it=>ids.push(it.old))}
+  add(g.items);
+  if(g.prereqById)Object.values(g.prereqById).forEach(gs=>gs.forEach(gr=>add(gr.items)));
+  return ids.includes(id);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stickyTop(level){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--'+level+'-top'))||0}
+function layoutSticky(){
+ const root=document.documentElement, toolbar=document.querySelector('.toolbar');
+ const top=parseFloat(getComputedStyle(toolbar).top)||0;
+ const phase=top+toolbar.offsetHeight+7;
+ const phaseHeight=Math.max(66,...[...document.querySelectorAll('.section-head')].map(x=>x.offsetHeight));
+ const group=phase+phaseHeight+5;
+ const groupHeight=Math.max(43,...[...document.querySelectorAll('.level-1>.tree-toggle')].map(x=>x.offsetHeight));
+ root.style.setProperty('--phase-top',phase+'px');root.style.setProperty('--group-top',group+'px');root.style.setProperty('--series-top',(group+groupHeight+5)+'px');
+}
+function scrollToElement(el,top){window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-top),behavior:'instant'})}
+new ResizeObserver(layoutSticky).observe(document.querySelector('.toolbar'));window.addEventListener('resize',layoutSticky);
+function openMatches(){closedPhases.clear();groups.forEach(g=>Object.entries(g.prereqById||{}).forEach(([id,gs])=>{openNodes.add('prereq-'+id);gs.forEach((_,i)=>openNodes.add('series-'+id+'-'+i))}))}
+function allExpanded(){
+  return !$('list').querySelector('[aria-expanded="false"]');
+}
+function showResults(){
+  const scrolled=$('list').getBoundingClientRect().top<stickyTop('phase');
+  if($('search').value.trim()||$('filter').value!=='all')openMatches();
+  render();
+  if(scrolled)scrollToElement($('list'),stickyTop('phase'));
+}
+$('search').addEventListener('input',showResults);
+$('filter').addEventListener('change',showResults);
+$('expand').addEventListener('click',()=>{
+  const closing=allExpanded();
+  if(closing){
+    groups.forEach((_,i)=>closedPhases.add(i));
+    openNodes.clear();
+  }else openMatches();
+  render();
+  if(closing)scrollToElement($('list'),stickyTop('phase'));
+});
+$('posterBtn').addEventListener('click',()=>{posterMode=!posterMode;putLocal('marvel-poster-mode',posterMode?'on':'off');render()});
+$('export').addEventListener('click',()=>{let blob=new Blob([JSON.stringify({version:1,source:'note.com/kae0926/n/nfd778d6040c8',progress:state},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='marvel-watchlist-progress.json';a.click();URL.revokeObjectURL(a.href)});
+$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!obj.progress||typeof obj.progress!=='object')throw Error();if(syncing)return;if(!confirm('現在のチェック状態をバックアップの内容で置き換えますか？'))return;const v=clean(obj.progress);updateProgress(Object.fromEntries(all.map(x=>[x.id,!!v[x.id]])));alert('進捗を読み込みました。')}catch(err){alert('このファイルは読み込めませんでした。')}e.target.value=''});
+render();
+async function initFirebase(){
+ if(!firebaseConfig.apiKey||!firebaseConfig.projectId||!firebaseConfig.authDomain){setStatus('端末内に保存 · Googleログイン未設定');return}
+ try{
+  const base='https://www.gstatic.com/firebasejs/11.10.0/';
+  const [appSDK,authSDK,dbSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  const app=appSDK.initializeApp(firebaseConfig),auth=authSDK.getAuth(app),db=dbSDK.getFirestore(app);
+  let unsubscribe=null,epoch=0,pending=0;
+  function actions(){ $('login').hidden=!!account;$('login').disabled=syncing;$('logout').hidden=!account;$('logout').disabled=syncing||pending>0;$('importBtn').disabled=syncing; }
+  $('login').onclick=async()=>{ $('login').disabled=true;try{await authSDK.signInWithPopup(auth,new authSDK.GoogleAuthProvider())}catch(e){setStatus('ログインできませんでした: '+(e.code||'通信エラー'));actions()} };
+  $('logout').onclick=async()=>{if(pending||syncing)return;try{await authSDK.signOut(auth)}catch(e){setStatus('ログアウトできませんでした');actions()}};
+  authSDK.onAuthStateChanged(auth,async user=>{
+   const generation=++epoch;
+   if(unsubscribe){unsubscribe();unsubscribe=null}
+   saveCloud=null;pending=0;account=user;syncing=!!user;state=user?{}:guest();actions();render();
+   if(!user){setStatus('端末内に保存');return}
+   setStatus('クラウドから読み込み中…');
+   const ref=dbSDK.doc(db,'users',user.uid);
+   try{
+    const local=guest(),checked=Object.fromEntries(Object.entries(local).filter(([,v])=>v));
+    await dbSDK.getDocFromServer(ref);
+    if(generation!==epoch)return;
+    if(Object.keys(checked).length && confirm('この端末の未ログイン時の視聴済み作品を、このGoogleアカウントに追加しますか？')){
+     await dbSDK.setDoc(ref,{progress:checked},{merge:true});
+     if(generation!==epoch)return;
+     putLocal(KEY,'{}');
+    }
+    // Listen for server changes; do not persist signed-in data into the guest account.
+    unsubscribe=dbSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+     if(generation!==epoch)return;
+     state=clean(snap.data()?.progress);syncing=false;
+     setStatus((user.displayName||'Googleアカウント')+' · '+(snap.metadata.hasPendingWrites?'同期中…':snap.metadata.fromCache?'オフライン（キャッシュ）':'クラウド同期済み'));
+     actions();render();
+    },e=>{if(generation!==epoch)return;syncing=true;setStatus('同期エラー: '+(e.code||'通信エラー')+'。再読み込みしてください。');$('logout').disabled=false;render()});
+    saveCloud=async patch=>{
+     pending++;setStatus('クラウドに保存中…');actions();
+     try{await dbSDK.setDoc(ref,{progress:clean(patch)},{merge:true})}
+     catch(e){if(generation===epoch){setStatus('保存失敗: '+(e.code||'通信エラー')+'。バックアップを推奨します。')}}
+     finally{if(generation===epoch){pending--;actions()}}
+    }
+   }catch(e){if(generation!==epoch)return;syncing=true;setStatus('クラウドに接続できません: '+(e.code||'通信エラー'));actions();$('logout').disabled=false;render()}
+  });
+ }catch(e){setStatus('Googleログインを準備できませんでした。端末内に保存します。')}
+}
+initFirebase();
+</script></body></html>
