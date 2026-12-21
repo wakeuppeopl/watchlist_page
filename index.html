@@ -22,7 +22,7 @@ html{overflow-anchor:none;scroll-behavior:auto}
 @media(max-width:560px){.tree-toggle{gap:5px;padding-inline:7px}.tree-count{font-size:11px}}
 .item-title{cursor:pointer}
 .item-title::after{content:"";position:absolute;inset:0}
-.item input,.detail-link,.item-actions button{position:relative;z-index:1}
+.item input,.item a,.item-actions button{position:relative;z-index:1}
 .detail-link,.item-actions button{font:inherit;font-size:12px;line-height:18px;padding:1px 7px;border:1px solid #414d64;border-radius:6px;background:#202838;color:#dae4f7;text-decoration:none;white-space:nowrap}
 .item-actions{float:right;display:flex;align-items:center;gap:5px;margin-left:7px}
 .meta{clear:both;align-items:center;gap:4px}
@@ -389,7 +389,62 @@ function mergeGuest(local,cloud){
 function getLocal(k){try{return localStorage.getItem(k)}catch{return null}}
 function putLocal(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
 function guest(){try{return clean(JSON.parse(getLocal(KEY)||'{}'))}catch{return {}}}
+// v3 の作品数と位置は固定。収録数を変えるときは旧版を残して新形式を追加する。
+const shareIds=[6,6,11,18,9,10,2,8,5,13,1,11,15,1,5,8].flatMap((count,group)=>
+  Array.from({length:count},(_,i)=>group+'-'+i));
+const shareAlphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function shareCheck(body){
+  let sum=0;
+  for(const c of body)sum=(sum*31+c.charCodeAt(0))%62;
+  return shareAlphabet[body.length%62]+shareAlphabet[sum];
+}
+function compactSnapshot(data){
+  if(shareIds.length!==allowedIds.size||shareIds.some(id=>!allowedIds.has(id)))return snapshotHash(data);
+  const hidden=exclusionsFor(data.excluded);
+  let value=0n,place=1n,episodes=0n;
+  for(const [index,id] of shareIds.entries()){
+    const status=hidden.has(id)?2:data[id]?1:0;
+    value+=BigInt(status)*place;
+    place*=3n;
+    if(status!==0||!data['ep-'+id]?.length)continue;
+    // 各話は途中まで視聴した作品にだけ追加する。
+    const mask=data['ep-'+id].reduce((m,n)=>m|(1n<<BigInt(n-1)),0n);
+    if(index>=255||mask>=65536n)return snapshotHash(data);
+    episodes=(episodes<<24n)|(mask<<8n)|BigInt(index+1);
+  }
+  value+=place*episodes;
+  let body='';
+  do{
+    body+=shareAlphabet[Number(value%62n)];
+    value/=62n;
+  }while(value);
+  return '#view=3'+shareCheck(body)+body;
+}
+function readCompact(code){
+  if(!/^[a-zA-Z0-9]{3,640}$/.test(code))return null;
+  const body=code.slice(2);
+  if(code.slice(0,2)!==shareCheck(body))return null;
+  let value=0n;
+  for(let i=body.length-1;i>=0;i--)value=value*62n+BigInt(shareAlphabet.indexOf(body[i]));
+  const result={excluded:[]};
+  for(const id of shareIds){
+    const status=Number(value%3n);
+    value/=3n;
+    if(status===1)result[id]=true;
+    if(status===2)result.excluded.push(id);
+  }
+  while(value){
+    const id=shareIds[Number(value&255n)-1],mask=Number((value>>8n)&65535n);
+    value>>=24n;
+    if(!id||!mask||id in result||result.excluded.includes(id))return null;
+    const seen=episodeNumbers(id).filter(n=>n<=16&&(mask&(1<<(n-1))));
+    if(seen.reduce((m,n)=>m|(1<<(n-1)),0)!==mask)return null;
+    Object.assign(result,episodePatch(id,seen));
+  }
+  return result;
+}
 function readSnapshot(hash){
+  if(hash.startsWith('#view=3'))return readCompact(hash.slice(7));
   const result={};
   if(hash.startsWith('#view=2:')){
     const [checks,removed,...extra]=hash.slice(8).split('~');
@@ -421,7 +476,7 @@ function snapshotHash(data){
   const checks=parts.join(',')||'empty';
   return hidden.size?'#view=2:'+checks+'~'+[...hidden].join(','):'#view=1:'+checks;
 }
-function snapshotURL(){return location.href.split(/[?#]/)[0]+snapshotHash(state)}
+function snapshotURL(){return location.href.split(/[?#]/)[0]+compactSnapshot(state)}
 const viewing=location.hash.startsWith('#view=');
 const snapshot=viewing?readSnapshot(location.hash):null;
 window.addEventListener('hashchange',()=>location.reload());
@@ -1322,8 +1377,10 @@ function bindAccount(authSDK,auth,sdk,db){
       $('compareDialog').close();
       $('shareURL').value='';
     }
-    $('shareDialog').close();
-    $('excludeDialog').close();
+    if(account||user){
+      $('shareDialog').close();
+      $('excludeDialog').close();
+    }
     saveCloud=null;
     writeLayout=null;
     pending=0;
