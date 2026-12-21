@@ -121,6 +121,14 @@ a.watch-link:hover{text-decoration:underline}
 #installHelp{font-size:13px;margin-top:12px;color:var(--muted)}
 #installHelp summary{cursor:pointer}
 @media(display-mode:standalone){#installHelp{display:none}}
+.history-count{position:relative;z-index:1;padding:1px 6px;font-size:11px;color:#a7efdb;background:#152e31;border-color:#345655;white-space:nowrap}
+#historyDialog p{font-size:13px;color:var(--muted)}
+#historyRows{padding:0;list-style:none;max-height:42dvh;overflow:auto}
+#historyRows li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
+#historyRows button{margin-left:auto;color:#ffb9bf;padding:6px}
+#historyForm{display:flex;gap:8px;flex-wrap:wrap}
+#historyForm input{font:inherit;color:inherit;background:#101521;border:1px solid var(--line);padding:6px;border-radius:8px;min-width:0;flex:1}
+#historyForm button{background:#862535}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="eyebrow">MARVEL STUDIOS · WATCH ORDER</div><h1>MARVEL<br>WATCHLIST</h1><p>日本公開・配信順をベースに、関連作品を本編の前にまとめた視聴リスト。</p></header>
 <div class="auth"><span id="authStatus" role="status">端末内に保存</span><button id="login" disabled>Googleでログイン</button><button id="logout" hidden>ログアウト</button></div><div class="stats"><div class="stat"><b id="doneCount">0</b><span>視聴済み</span></div><div class="stat"><b id="totalCount">0</b><span>進捗対象</span></div><div class="stat"><b id="percent">0%</b><span>進捗率</span></div></div><div class="progress"><div id="bar"></div></div>
@@ -188,6 +196,18 @@ a.watch-link:hover{text-decoration:underline}
 
     <div id="comparisonList"></div>
   </div>
+</dialog>
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+  <button class="close" type="button">閉じる</button>
+  <h2 id="historyTitle">視聴履歴</h2>
+  <strong id="historyWork"></strong>
+  <p id="historyNote"></p>
+  <form id="historyForm">
+    <input type="date" aria-label="視聴日" id="historyDate" min="1970-01-02" required>
+    <button id="recordWatch">＋ もう一度観た</button>
+  </form>
+  <ol id="historyRows"></ol>
+  <p>履歴は共有されません。再視聴しても進捗率や視聴時間は変わりません。</p>
 </dialog>
 <dialog id="excludeDialog" aria-labelledby="excludeTitle">
   <div id="excludeBody">
@@ -367,6 +387,8 @@ function clean(v){
   const out=Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>allowedIds.has(k)&&typeof x==='boolean'));
   if(Array.isArray(v?.excluded))out.excluded=[...new Set(v.excluded.filter(k=>exclusionKeys.has(k)))];
   for(const {id} of all){
+    const history=v?.['history-'+id];
+    if(Array.isArray(history))out['history-'+id]=history.filter(t=>Number.isSafeInteger(t)&&t>=0&&t<=8640000000000000).sort((a,b)=>a-b);
     const key='ep-'+id;
     if(Array.isArray(v?.[key]) && episodeNumbers(id).length)
       Object.assign(out,episodePatch(id,out[id]?episodeNumbers(id):v[key]));
@@ -380,7 +402,18 @@ function mergeGuest(local,cloud){
   const patch={};
   if(local.excluded?.length)patch.excluded=[...new Set([...(cloud.excluded||[]),...local.excluded])];
   for(const {id} of all){
-    if(local[id]) Object.assign(patch,wholeWork(id,true));
+    if(local[id]){
+      Object.assign(patch,wholeWork(id,true));
+      // 同じ日の複数回分を維持し、再取り込み時の重複は避ける。
+      const merged=historyFor(id,cloud).slice();
+      const remaining=merged.slice();
+      for(const time of historyFor(id,local)){
+        const index=remaining.indexOf(time);
+        if(index<0)merged.push(time);
+        else remaining.splice(index,1);
+      }
+      patch['history-'+id]=merged.sort((a,b)=>a-b);
+    }
     else if(local['ep-'+id]?.length)
       Object.assign(patch,episodePatch(id,[...watched(id,cloud),...watched(id,local)]));
   }
@@ -713,6 +746,68 @@ function watchLink(id,title,m){
   const hint=page?'Disney+で開く':'TMDBで日本の配信先を確認';
   return `<a class="watch-link" target="_blank" rel="noopener noreferrer" href="${esc(url)}" aria-label="${esc(title)}を${hint}" title="${hint}">▶ ${label} ↗</a>`;
 }
+// 旧データの視聴日は不明。チェックが付いたままなら1回として扱う。
+function historyFor(id,data=state){
+  if(!data[id])return [];
+  const list=data['history-'+id];
+  return list?.length?list:[0];
+}
+function changeCheck(id,patch){
+  const entries=historyFor(id);
+  if(!patch[id]&&entries.length>1&&!confirm('この作品の履歴を全'+entries.length+'回分削除しますか？ 1回だけ取り消す場合はキャンセルして回数を押してください。')){
+    render();
+    return;
+  }
+  patch['history-'+id]=patch[id]?(entries.length?entries:[Date.now()]):[];
+  updateProgress(patch);
+}
+const historyDateFormat=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'});
+function localDay(date){
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function showHistory(id){
+  const dialog=$('historyDialog');
+  dialog.dataset.id=id;
+  $('historyWork').textContent=displayTitle(orderedItems.find(item=>item.old===id));
+  $('historyDate').max=$('historyDate').value=localDay(new Date());
+  renderHistory();
+  dialog.showModal();
+}
+function renderHistory(){
+  const id=$('historyDialog').dataset.id;
+  const entries=historyFor(id);
+  $('historyTitle').textContent='視聴履歴 · '+entries.length+'回';
+  $('historyNote').textContent=episodeNumbers(id).length?'全話視聴で1回です。追加するとシーズン全体が視聴済みになります。':'視聴日を選んで過去の分も追加できます。';
+  $('recordWatch').textContent=entries.length?'＋ もう一度観た':'＋ 観た';
+  $('recordWatch').disabled=syncing;
+  $('historyRows').innerHTML=entries.map((time,i)=>
+    `<li><b>${i+1}回目</b> ${time?historyDateFormat.format(time):'日付不明'}<button data-delete-watch="${i}" ${syncing?'disabled':''}>削除</button></li>`
+  ).reverse().join('')||'<li>まだ視聴記録がありません。</li>';
+}
+$('historyForm').onsubmit=e=>{
+  e.preventDefault();
+  const id=$('historyDialog').dataset.id;
+  const date=$('historyDate').value;
+  const now=new Date();
+  const time=date===localDay(now)?now.getTime():new Date(date+'T12:00:00').getTime();
+  if(!Number.isFinite(time)||time<=0||time>now.getTime())return;
+  const entries=[...historyFor(id),time].sort((a,b)=>a-b);
+  updateProgress({...wholeWork(id,true),['history-'+id]:entries});
+};
+$('historyRows').onclick=e=>{
+  const button=e.target.closest('[data-delete-watch]');
+  if(!button)return;
+  const id=$('historyDialog').dataset.id;
+  const entries=historyFor(id).slice();
+  if(!confirm(entries.length===1?'最後の履歴を削除し、視聴済みのチェックも外しますか？':'この1回分の履歴を削除しますか？'))return;
+  entries.splice(Number(button.dataset.deleteWatch),1);
+  updateProgress({...wholeWork(id,entries.length>0),['history-'+id]:entries});
+};
+function historyButton(id,title){
+  if(viewing)return '';
+  const count=historyFor(id).length;
+  return `<button class="history-count" data-history="${id}" aria-label="${esc(title)}の視聴履歴 ${count}回" ${syncing?'disabled':''}>${count?count+'回':'履歴'}</button>`;
+}
 function checkRow(it){
   const id=it.old,m=catalog[id],title=displayTitle(it),numbers=episodeNumbers(id);
   const seen=watched(id),opened=openEpisodes.has(id);
@@ -729,7 +824,7 @@ function checkRow(it){
     <div class="item-main">
       <span class="item-actions">${toggle}<a class="detail-link" href="https://www.themoviedb.org/${esc(route)}${m||series?'?language=ja-JP':'&amp;language=ja-JP'}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}をTMDBで開く">${m?'詳細':series?'シリーズ詳細':'TMDBで検索'} ↗</a></span>
       <label for="work-${id}" class="item-title">${esc(title)}</label>
-      <div class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}${watchLink(id,title,m)}</div>
+      <div class="meta"><span class="tag">${esc(it.x[0])}</span>${it.x[2]?`<span>${esc(it.x[2])}</span>`:''}${watchLink(id,title,m)}${historyButton(id,title)}</div>
     </div>
   </div>
     ${numbers.length?`<div class="episodes" id="episodes-${id}" ${opened?'':'hidden'}>${rows}</div>`:''}`;
@@ -778,8 +873,10 @@ function render(){
   document.querySelectorAll('[data-id]').forEach(el=>{
     const id=el.dataset.id;
     el.indeterminate=!state[id] && watched(id).length>0;
-    el.onchange=()=>updateProgress(wholeWork(id,el.checked));
+    el.onchange=()=>changeCheck(id,wholeWork(id,el.checked));
   });
+  for(const el of $('list').querySelectorAll('[data-history]'))el.onclick=()=>showHistory(el.dataset.history);
+  if($('historyDialog').open)renderHistory();
   document.querySelectorAll('[data-episodes]').forEach(el=>el.onclick=()=>{
     const id=el.dataset.episodes;
     if(openEpisodes.has(id))openEpisodes.delete(id);else openEpisodes.add(id);
@@ -790,7 +887,7 @@ function render(){
   document.querySelectorAll('[data-episode]').forEach(el=>el.onchange=()=>{
     const id=el.dataset.work,n=Number(el.dataset.episode),seen=new Set(watched(id));
     if(el.checked)seen.add(n);else seen.delete(n);
-    updateProgress(episodePatch(id,[...seen]));
+    changeCheck(id,episodePatch(id,[...seen]));
   });
   document.querySelectorAll('[data-phase]').forEach(el=>el.addEventListener('click',()=>{
     const i=Number(el.dataset.phase), closing=!closedPhases.has(i);
@@ -960,7 +1057,7 @@ $('expand').addEventListener('click',()=>{
   if(closing)scrollToElement($('list'),stickyTop('phase'));
 });
 $('export').addEventListener('click',()=>{let blob=new Blob([JSON.stringify({version:1,source:'note.com/kae0926/n/nfd778d6040c8',progress:state},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='marvel-watchlist-progress.json';a.click();URL.revokeObjectURL(a.href)});
-$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!obj.progress||typeof obj.progress!=='object')throw Error();if(syncing)return;if(!confirm('現在のチェック状態と除外設定をバックアップの内容で置き換えますか？'))return;const v=clean(obj.progress);updateProgress({excluded:[],...Object.assign({},...all.map(x=>wholeWork(x.id,false))),...v});alert('進捗を読み込みました。')}catch(err){alert('このファイルは読み込めませんでした。')}e.target.value=''});
+$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!obj.progress||typeof obj.progress!=='object')throw Error();if(syncing)return;if(!confirm('現在の視聴履歴・チェック状態・除外設定をバックアップの内容で置き換えますか？'))return;const v=clean(obj.progress);updateProgress({excluded:[],...Object.assign({},...all.map(x=>({...wholeWork(x.id,false),['history-'+x.id]:[]}))),...v});alert('進捗を読み込みました。')}catch(err){alert('このファイルは読み込めませんでした。')}e.target.value=''});
 for(const dialog of document.querySelectorAll('dialog')){
   dialog.querySelector('.close').onclick=()=>dialog.close();
   dialog.onclick=e=>{
@@ -1378,6 +1475,7 @@ function bindAccount(authSDK,auth,sdk,db){
       $('shareURL').value='';
     }
     if(account||user){
+      $('historyDialog').close();
       $('shareDialog').close();
       $('excludeDialog').close();
     }
